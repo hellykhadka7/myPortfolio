@@ -1,0 +1,297 @@
+import React, { useState, useRef } from 'react'
+import {
+  ArrowUpRight,
+  Award,
+  Check,
+  Code2,
+  Cpu,
+  Image as ImageIcon,
+  Layers,
+  MoreHorizontal,
+  ShieldCheck,
+  Zap,
+} from 'lucide-react'
+import BlurText from './Heading'
+import { FaCodeIcon, resolveTechIcon } from './BrandIcons'
+import { HERO_DATA } from './data/heroData'
+import { scrollToSection, useStickyPanelTop } from './useStickyPanelTop'
+import { useTheme } from './useTheme'
+
+function SparkBurst({ className = '' }) {
+  return (
+    <svg viewBox="0 0 36 32" width="30" height="26" fill="none" className={className} aria-hidden="true">
+      <path d="M6 12 L12 3" stroke="#EB1D42" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M16 17 L26 9" stroke="#EB1D42" strokeWidth="3.2" strokeLinecap="round" />
+      <path d="M21 25 L32 23" stroke="#EB1D42" strokeWidth="3.2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+const CHIP_COLORS = {
+  React: { color: '#149ECA', darkColor: '#38BDF8' },
+  TypeScript: { color: '#3178C6', darkColor: '#60A5FA' },
+  'Node.js': { color: '#3C873A', darkColor: '#4ADE80' },
+  'Express.js': { color: '#111111', darkColor: '#F8F6ED' },
+  MongoDB: { color: '#47A248', darkColor: '#4ADE80' },
+}
+
+function getMetricIcon(iconKey) {
+  switch (iconKey) {
+    case 'layers':
+      return <Layers size={17} strokeWidth={2.2} className="nb-metric-ico" />
+    case 'shield':
+      return <ShieldCheck size={17} strokeWidth={2.2} className="nb-metric-ico" />
+    case 'cpu':
+      return <Cpu size={17} strokeWidth={2.2} className="nb-metric-ico" />
+    case 'zap':
+      return <Zap size={17} strokeWidth={2.3} className="nb-metric-ico" />
+    case 'image':
+      return <ImageIcon size={17} strokeWidth={2.2} className="nb-metric-ico" />
+    default:
+      return <Code2 size={17} strokeWidth={2.2} className="nb-metric-ico" />
+  }
+}
+
+function getStatIcon(iconKey) {
+  switch (iconKey) {
+    case 'layers':
+      return <Layers size={18} strokeWidth={2.3} />
+    case 'award':
+      return <Award size={18} strokeWidth={2.3} />
+    case 'zap':
+      return <Zap size={18} strokeWidth={2.3} />
+    default:
+      return <FaCodeIcon size={18} />
+  }
+}
+
+export default function Top() {
+  const panelRef = useRef(null)
+  const stickyTop = useStickyPanelTop(panelRef)
+  const { isDark } = useTheme()
+  const [showcaseIdx, setShowcaseIdx] = useState(0)
+
+  const showcase = HERO_DATA.showcaseItems[showcaseIdx] || HERO_DATA.showcaseItems[0]
+
+  const handleJump = (e, id) => {
+    e.preventDefault()
+    scrollToSection(id)
+  }
+
+  return (
+    <section
+      ref={panelRef}
+      className="nb-panel nb-panel--hero"
+      style={{ top: `${stickyTop}px`, zIndex: 10 }}
+      aria-label="Hero"
+    >
+      <div className="nb-blob nb-blob--tl" aria-hidden="true" />
+      <div className="nb-blob nb-blob--br" aria-hidden="true" />
+
+      <div className="nb-panel-body nb-hero-body">
+        <div className="nb-panel-inner nb-hero-inner">
+          <div className="nb-hero-grid">
+            <div className="nb-hero-copy">
+              <div className="nb-status">
+                <FaCodeIcon size={14} className="nb-status-icon" />
+                <span>{HERO_DATA.statusRole}</span>
+              </div>
+
+              <div className="nb-hero-title" role="heading" aria-level="1">
+                <BlurText
+                  text={HERO_DATA.greetingText}
+                  delay={60}
+                  animateBy="words"
+                  direction="top"
+                  className="nb-title-dark nb-title-hey"
+                />
+                <div className="nb-title-accent-wrap">
+                  <SparkBurst className="nb-title-sparks" />
+                  <BlurText
+                    text={HERO_DATA.nameBadgeText}
+                    delay={90}
+                    animateBy="words"
+                    direction="top"
+                    className="nb-title-accent nb-title-tilted"
+                  />
+                </div>
+              </div>
+
+              <p className="nb-hero-lead">{HERO_DATA.leadText}</p>
+              <p className="nb-hero-desc">{HERO_DATA.descText}</p>
+
+              <div className="nb-hero-actions">
+                <a
+                  className="nb-btn nb-btn-primary"
+                  href="#projects"
+                  onClick={(e) => handleJump(e, 'projects')}
+                >
+                  <span>View Projects</span>
+                  <ArrowUpRight size={15} strokeWidth={2.4} />
+                </a>
+                <a
+                  className="nb-btn nb-btn-secondary"
+                  href="#about"
+                  onClick={(e) => handleJump(e, 'about')}
+                >
+                  <span>About Me</span>
+                </a>
+              </div>
+
+              <div className="nb-hero-stack" aria-label="Core technologies">
+                {HERO_DATA.coreStackNames.map((name) => {
+                  const palette = CHIP_COLORS[name] || { color: '#111111', darkColor: '#F8F6ED' }
+                  return (
+                    <span
+                      key={name}
+                      title={name}
+                      className="nb-stack-chip"
+                      style={{ color: isDark ? palette.darkColor : palette.color }}
+                    >
+                      {resolveTechIcon(name, 18)}
+                    </span>
+                  )
+                })}
+                <a
+                  href="#skills"
+                  onClick={(e) => handleJump(e, 'skills')}
+                  className="nb-stack-chip nb-stack-more"
+                  aria-label="View all skills"
+                  title="View all skills"
+                >
+                  <MoreHorizontal size={16} />
+                </a>
+              </div>
+            </div>
+
+            <div className="nb-hero-visual">
+              <svg
+                className="nb-loop-arrow"
+                viewBox="0 0 88 54"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 34 C16 42, 34 38, 34 25 C34 15, 22 15, 23 24 C24 35, 48 33, 76 14"
+                  stroke="#EB1D42"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M66 11 L78 13 L73 24"
+                  stroke="#EB1D42"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+
+              <div className="nb-showcase-stage">
+                <SparkBurst className="nb-card-sparks" />
+                <div className="nb-showcase-backdrop" aria-hidden="true" />
+
+                <div className="nb-showcase-card nb-showcase-card--tilted">
+                  <div className="nb-showcase-body">
+                    <div className="nb-showcase-head">
+                      <a
+                        href="#projects"
+                        onClick={(e) => handleJump(e, showcase.targetAnchor)}
+                        className="nb-showcase-brand"
+                      >
+                        <span className="nb-showcase-appicon">
+                          <Layers size={22} strokeWidth={2.3} />
+                        </span>
+                        <div>
+                          <div className="nb-showcase-title">
+                            <strong>{showcase.title}</strong>
+                            <ArrowUpRight size={19} strokeWidth={2.5} />
+                          </div>
+                          <p className="nb-showcase-sub">{showcase.subtitle}</p>
+                        </div>
+                      </a>
+
+                      <a
+                        href="#projects"
+                        onClick={(e) => handleJump(e, showcase.targetAnchor)}
+                        className="nb-live-pill"
+                        title={showcase.stackLabel}
+                      >
+                        <i className="nb-live-dot" aria-hidden="true" />
+                        <span>{showcase.badgeLabel}</span>
+                      </a>
+                    </div>
+
+                    <div className="nb-showcase-metrics">
+                      {showcase.metrics.map((m) => {
+                        const cls =
+                          m.boxVariant === 'tint'
+                            ? 'nb-metric-box nb-metric-box--tint'
+                            : m.boxVariant === 'red'
+                              ? 'nb-metric-box nb-metric-box--red'
+                              : 'nb-metric-box'
+                        return (
+                          <div key={m.label} className={cls}>
+                            {getMetricIcon(m.iconKey)}
+                            <strong>{m.value}</strong>
+                            <span>{m.label}</span>
+                          </div>
+                        )
+                      })}
+                    </div>
+
+                    <div className="nb-traffic-box">
+                      <div className="nb-traffic-head">
+                        <span className="nb-traffic-label">{showcase.modulesHeading}</span>
+                        <div className="nb-showcase-switch" role="tablist" aria-label="Switch showcased project">
+                          {HERO_DATA.showcaseItems.map((item, idx) => (
+                            <button
+                              key={item.id}
+                              type="button"
+                              role="tab"
+                              aria-selected={idx === showcaseIdx}
+                              className={idx === showcaseIdx ? 'is-active' : ''}
+                              onClick={() => setShowcaseIdx(idx)}
+                            >
+                              {String(idx + 1).padStart(2, '0')}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <ul className="nb-showcase-modules">
+                        {showcase.modules.map((line) => (
+                          <li key={line}>
+                            <Check size={14} strokeWidth={2.8} />
+                            <span>{line}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="nb-stats-bar">
+            {HERO_DATA.bottomStats.map((stat) => (
+              <a
+                key={stat.label}
+                href={stat.href}
+                onClick={(e) => handleJump(e, stat.href.slice(1))}
+                className={`nb-stat-item ${stat.highlight ? 'is-highlight' : ''}`}
+              >
+                <span className="nb-stat-icon">{getStatIcon(stat.iconKey)}</span>
+                <div className="nb-stat-copy">
+                  <strong>{stat.value}</strong>
+                  <span>{stat.label}</span>
+                </div>
+                <ArrowUpRight size={15} strokeWidth={2.3} className="nb-stat-arrow" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

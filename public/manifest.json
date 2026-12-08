@@ -1,0 +1,15 @@
+{
+  "short_name": "Gaurab",
+  "name": "Gaurab Khadka — Full-Stack Developer Portfolio",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#eb1d42",
+  "background_color": "#f8f6ed"
+}

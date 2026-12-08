@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#f8f6ed"/>
+  <rect width="800" height="62" fill="#111111"/>
+  <circle cx="34" cy="31" r="7" fill="#eb1d42"/>
+  <circle cx="58" cy="31" r="7" fill="#f8f6ed" opacity="0.6"/>
+  <circle cx="82" cy="31" r="7" fill="#f8f6ed" opacity="0.3"/>
+  <text x="118" y="36" font-family="monospace" font-size="14" font-weight="700" fill="#f8f6ed">ASL HAND SIGN DETECTION // REACT + FASTAPI</text>
+  <rect x="634" y="17" width="136" height="28" rx="8" fill="#eb1d42"/>
+  <text x="702" y="35" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#ffffff">VERCEL UI</text>
+
+  <rect x="28" y="88" width="420" height="384" rx="14" fill="#151517" stroke="#111111" stroke-width="3"/>
+  <text x="52" y="124" font-family="monospace" font-size="12.5" font-weight="700" fill="#ff3659">MEDIAPIPE HAND LANDMARKS</text>
+  <path d="M238 380 L238 274 L196 194 M238 274 L224 166 M238 274 L262 168 M238 274 L298 196 M238 308 L164 276" stroke="#f8f6ed" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="238" cy="380" r="8" fill="#eb1d42"/>
+  <circle cx="238" cy="274" r="8" fill="#eb1d42"/>
+  <circle cx="196" cy="194" r="8" fill="#38BDF8"/>
+  <circle cx="224" cy="166" r="8" fill="#38BDF8"/>
+  <circle cx="262" cy="168" r="8" fill="#38BDF8"/>
+  <circle cx="298" cy="196" r="8" fill="#38BDF8"/>
+  <circle cx="164" cy="276" r="8" fill="#38BDF8"/>
+  <rect x="52" y="406" width="372" height="40" rx="9" fill="#232329" stroke="#f8f6ed" stroke-opacity="0.3" stroke-width="1.5"/>
+  <text x="238" y="431" text-anchor="middle" font-family="monospace" font-size="12.5" fill="#f8f6ed">Live Webcam Input -&gt; Hand Landmarks</text>
+
+  <rect x="470" y="88" width="302" height="114" rx="14" fill="#f7ece9" stroke="#111111" stroke-width="3"/>
+  <text x="494" y="122" font-family="monospace" font-size="12" font-weight="700" fill="#eb1d42">ML CLASSIFIER</text>
+  <text x="494" y="154" font-family="sans-serif" font-size="21" font-weight="800" fill="#111111">Random Forest</text>
+  <text x="494" y="180" font-family="sans-serif" font-size="13" fill="#3d3d42">1000s Custom Gesture Samples</text>
+
+  <rect x="470" y="222" width="302" height="114" rx="14" fill="#ffffff" stroke="#111111" stroke-width="3"/>
+  <text x="494" y="256" font-family="monospace" font-size="12" font-weight="700" fill="#05998B">INFERENCE PIPELINE</text>
+  <text x="494" y="288" font-family="sans-serif" font-size="21" font-weight="800" fill="#111111">FastAPI REST API</text>
+  <text x="494" y="314" font-family="sans-serif" font-size="13" fill="#3d3d42">Real-Time Prediction Response</text>
+
+  <rect x="470" y="356" width="302" height="116" rx="14" fill="#eb1d42" stroke="#111111" stroke-width="3"/>
+  <text x="494" y="390" font-family="monospace" font-size="12" font-weight="700" fill="#ffffff" opacity="0.9">HOSTED FRONTEND</text>
+  <text x="494" y="422" font-family="sans-serif" font-size="21" font-weight="800" fill="#ffffff">React on Vercel</text>
+  <text x="494" y="448" font-family="sans-serif" font-size="13" fill="#ffffff" opacity="0.9">Interactive Webcam Predictions</text>
+</svg>
