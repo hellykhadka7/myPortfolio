@@ -1459,157 +1459,40 @@ button {
 }
 
 .nb-cert-paper {
-  aspect-ratio: 14 / 10;
-  background: #fff;
+  aspect-ratio: 3 / 2;
+  background: #f8f5ed;
   border: 1.5px solid #1111111f;
   border-radius: 10px;
-  color: #111;
-  display: grid;
   overflow: hidden;
-  padding: 14px 18px;
-  place-items: center;
   position: relative;
-  text-align: center;
 }
 
 .nb-cert-paper--photo {
-  background: #fff;
+  background: #f8f5ed;
   display: block;
   padding: 0;
 }
 
 .nb-cert-photo {
+  background: #f8f5ed;
   display: block;
-  height: calc(100% - 8px);
-  inset: 4px;
+  height: 100%;
+  inset: 0;
   object-fit: contain;
   position: absolute;
-  width: calc(100% - 8px);
+  width: 100%;
 }
 
-.nb-cert-paper:after,
-.nb-cert-paper:before {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-}
-
-.nb-cert-paper--plum:before {
-  background: linear-gradient(135deg, #6e2346, #9e3460 60%, #0000 61%);
-  height: 100%;
-  left: 0;
-  top: 0;
-  width: 64px;
-}
-
-.nb-cert-paper--plum:after {
-  background: linear-gradient(315deg, #6e2346, #9e3460 58%, #0000 59%);
-  bottom: 0;
-  height: 100%;
-  right: 0;
-  width: 64px;
-}
-
-.nb-cert-paper--indigo:before {
-  background: linear-gradient(135deg, #5b4fe8, #8c82ff 58%, #0000 59%);
-  height: 100%;
-  left: 0;
-  top: 0;
-  width: 68px;
-}
-
-.nb-cert-paper--indigo:after {
-  background: linear-gradient(315deg, #5b4fe8, #a9a2ff 58%, #0000 59%);
-  bottom: 0;
-  height: 100%;
-  right: 0;
-  width: 68px;
-}
-
-.nb-cert-paper--emerald:before {
-  background: linear-gradient(135deg, #0d7a5f, #2cb58e 58%, #0000 59%);
-  height: 100%;
-  left: 0;
-  top: 0;
-  width: 64px;
-}
-
-.nb-cert-paper--emerald:after {
-  background: linear-gradient(315deg, #0d7a5f, #2cb58e 58%, #0000 59%);
-  bottom: 0;
-  height: 100%;
-  right: 0;
-  width: 64px;
-}
-
-.nb-cert-paper--gold {
-  background: #fffbf0;
-  border: 2px solid #d9b44a;
-  box-shadow: inset 0 0 0 4px #fffbf0, inset 0 0 0 5.5px #d9b44a73;
-}
-
-.nb-cert-ribbon {
-  background: #f4c44e;
-  -webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
-  color: #7d5808;
-  display: grid;
-  height: 34px;
-  place-items: center;
-  position: absolute;
-  right: 14px;
-  top: 0;
-  width: 24px;
-  z-index: 2;
-}
-
-.nb-cert-paper-inner {
-  display: grid;
-  gap: 4px;
-  max-width: 74%;
-  position: relative;
-  z-index: 1;
-}
-
-.nb-cert-issuer {
+.nb-brand-monogram {
   align-items: center;
-  color: #111;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
   display: inline-flex;
-  font: 700 11.5px/1.1 var(--display);
-  gap: 5px;
+  font: 800 9px/1 var(--mono);
   justify-content: center;
-}
-
-.nb-cert-heading {
-  color: #222226;
-  font: 600 12px/1.18 var(--display);
-}
-
-.nb-cert-recipient {
-  align-items: center;
-  display: inline-flex;
-  gap: 6px;
-  justify-content: center;
-  margin-top: 2px;
-}
-
-.nb-cert-recipient strong {
-  color: #111;
-  font: 700 13.5px/1.15 var(--display);
-}
-
-.nb-cert-desc {
-  color: #55555d;
-  font-size: 8.8px;
-  line-height: 1.32;
-  margin: 2px auto 0;
-  max-width: 190px;
-}
-
-.nb-cert-sign {
-  color: #44444a;
-  font: 600 9px/1 var(--mono);
-  margin-top: 4px;
+  letter-spacing: -0.02em;
+  min-width: 24px;
+  padding: 2px 3px;
 }
 
 .nb-cert-footer {
@@ -1645,12 +1528,11 @@ button {
 }
 
 .nb-cert-footer-text strong {
+  align-items: center;
   color: #fff;
-  display: block;
+  display: flex;
   font: 700 13px/1.25 var(--body);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-height: 2.5em;
 }
 
 .nb-cert-details {
@@ -2757,31 +2639,6 @@ button {
   .nb-cert-backdrop {
     height: 296px;
     width: min(322px, 88%);
-  }
-
-  .nb-cert-paper {
-    aspect-ratio: auto;
-    min-height: 196px;
-    padding: 14px 12px;
-  }
-
-  .nb-cert-paper-inner {
-    max-width: min(240px, 78%);
-  }
-
-  .nb-cert-paper--indigo:after,
-  .nb-cert-paper--indigo:before,
-  .nb-cert-paper--plum:after,
-  .nb-cert-paper--plum:before,
-  .nb-cert-paper--emerald:after,
-  .nb-cert-paper--emerald:before {
-    width: 22px;
-  }
-
-  .nb-cert-desc {
-    font-size: 10px;
-    line-height: 1.38;
-    max-width: 100%;
   }
 
   .nb-cert-footer-text strong {

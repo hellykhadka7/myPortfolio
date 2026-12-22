@@ -1,4 +1,5 @@
 import type { HeroData } from '../types/portfolio'
+import { ABOUT_DATA } from './aboutData'
 
 // Hero section content & Mode B showcase card items strictly sourced from Gaurab's resume and prompt.
 
@@ -125,7 +126,7 @@ export const HERO_DATA: HeroData = {
       iconKey: 'award',
     },
     {
-      value: '3',
+      value: String(ABOUT_DATA.certifications.length),
       label: 'Certifications',
       href: '#about',
       iconKey: 'zap',

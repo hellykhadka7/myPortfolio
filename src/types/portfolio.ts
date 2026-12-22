@@ -81,8 +81,15 @@ export interface HeroData {
 
 export type FocusIconKey = 'laptop' | 'code' | 'terminal' | 'layers'
 export type EducationIconKey = 'grad' | 'code'
-export type BrandBadgeIconKey = 'microsoft' | 'layers' | 'chart' | 'terminal' | 'code'
-export type CertificationVariant = 'indigo' | 'emerald' | 'plum' | 'gold'
+export type BrandBadgeIconKey =
+  | 'microsoft'
+  | 'lnt'
+  | 'infosys'
+  | 'ibm'
+  | 'layers'
+  | 'chart'
+  | 'terminal'
+  | 'code'
 
 export interface FocusTag {
   label: string
@@ -99,15 +106,10 @@ export interface EducationItem {
 export interface CertificationItem {
   title: string
   url: string | null
+  actionLabel?: string
   iconKey: BrandBadgeIconKey
-  image: string | null
+  image: string
   issuer: string
-  heading: string
-  body: string
-  recipient: string
-  variant: CertificationVariant
-  sign: string
-  ribbon?: boolean
 }
 
 export interface AboutData {

@@ -11,7 +11,6 @@ import {
 import { m } from 'framer-motion'
 import {
   ArrowUpRight,
-  Award,
   Calendar,
   ChevronLeft,
   ChevronRight,
@@ -57,43 +56,16 @@ function getEduIcon(iconKey: EducationIconKey): ReactElement {
 }
 
 function CertPaperPreview({ cert }: CertPaperPreviewProps): ReactElement {
-  if (cert.image) {
-    return (
-      <div className="nb-cert-paper nb-cert-paper--photo">
-        <img
-          src={cert.image}
-          alt={`${cert.title} certificate preview`}
-          className="nb-cert-photo"
-          loading="eager"
-        />
-      </div>
-    )
-  }
-
   return (
-    <div className={`nb-cert-paper nb-cert-paper--${cert.variant || 'indigo'}`}>
-      {cert.ribbon && (
-        <span className="nb-cert-ribbon" aria-hidden="true">
-          <Award size={15} strokeWidth={2.2} />
-        </span>
-      )}
-
-      <div className="nb-cert-paper-inner">
-        <div className="nb-cert-issuer">
-          {resolveBrandBadgeIcon(cert.iconKey, 15)}
-          <span>{cert.issuer}</span>
-        </div>
-
-        <div className="nb-cert-heading">{cert.heading}</div>
-
-        <div className="nb-cert-recipient">
-          <strong>{cert.recipient}</strong>
-        </div>
-
-        <p className="nb-cert-desc">{cert.body}</p>
-
-        {cert.sign && <div className="nb-cert-sign">{cert.sign}</div>}
-      </div>
+    <div className="nb-cert-paper nb-cert-paper--photo">
+      <img
+        src={cert.image}
+        alt={`${cert.title} (${cert.issuer}) certificate cover`}
+        width={1200}
+        height={800}
+        className="nb-cert-photo"
+        loading="eager"
+      />
     </div>
   )
 }
@@ -108,7 +80,7 @@ function getCircularOffset(index: number, active: number, total: number): number
 export default function TopMid(): ReactElement {
   const certs = ABOUT_DATA.certifications
   const total = certs.length
-  const [activeIndex, setActiveIndex] = useState<number>(total > 1 ? 1 : 0)
+  const [activeIndex, setActiveIndex] = useState<number>(0)
   const [isPaused, setIsPaused] = useState<boolean>(false)
   const [isFocusWithin, setIsFocusWithin] = useState<boolean>(false)
   const panelRef = useRef<HTMLElement | null>(null)
@@ -330,7 +302,7 @@ export default function TopMid(): ReactElement {
                   const isSide = Math.abs(diff) === 1
                   const isVisible = Math.abs(diff) <= 2
                   const certUrl = cert.url
-                  const isExternal = Boolean(certUrl && certUrl.startsWith('http'))
+                  const actionLabel = cert.actionLabel || 'Certificate Details'
 
                   let targetX = '-50%'
                   let targetScale = 0.8
@@ -419,19 +391,20 @@ export default function TopMid(): ReactElement {
                             {certUrl && isActive ? (
                               <a
                                 href={certUrl}
-                                target={isExternal ? '_blank' : undefined}
-                                rel={isExternal ? 'noopener noreferrer' : undefined}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`${actionLabel} — ${cert.title}`}
                                 className="nb-cert-details"
                                 onClick={handleDetailsClick}
                               >
-                                <span>Certificate Details</span>
+                                <span>{actionLabel}</span>
                                 <ArrowUpRight size={13} strokeWidth={2.5} aria-hidden="true" />
                               </a>
                             ) : (
                               <span className="nb-cert-details">
                                 {certUrl ? (
                                   <>
-                                    <span>Certificate Details</span>
+                                    <span>{actionLabel}</span>
                                     <ArrowUpRight size={13} strokeWidth={2.5} aria-hidden="true" />
                                   </>
                                 ) : (

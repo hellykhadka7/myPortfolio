@@ -19,6 +19,7 @@ import {
   SiGit,
   SiGithub,
   SiHtml5,
+  SiInfosys,
   SiJavascript,
   SiJsonwebtokens,
   SiMongodb,
@@ -304,6 +305,28 @@ const TECH_ICON_RENDERERS: Record<TechIconKey, IconRenderer> = {
 
 const BRAND_BADGE_RENDERERS: Record<BrandBadgeIconKey, IconRenderer> = {
   microsoft: (size) => <MicrosoftIcon size={size} />,
+  lnt: () => (
+    <span className="nb-brand-monogram nb-brand-monogram--lnt" aria-hidden="true">
+      L&amp;T
+    </span>
+  ),
+  infosys: (size) => {
+    const width = size < 18 ? Math.round(size * 2.6) : 26
+    const height = Math.round(width / 2.6)
+    return (
+      <SiInfosys
+        size={width}
+        viewBox="0 7.4 24 9.2"
+        style={{ width: `${width}px`, height: `${height}px`, flexShrink: 0 }}
+        aria-hidden="true"
+      />
+    )
+  },
+  ibm: () => (
+    <span className="nb-brand-monogram nb-brand-monogram--ibm" aria-hidden="true">
+      IBM
+    </span>
+  ),
   chart: (size) => <BarChart3 size={size} aria-hidden="true" />,
   layers: (size) => <Layers size={size} aria-hidden="true" />,
   terminal: (size) => <Terminal size={size} aria-hidden="true" />,
