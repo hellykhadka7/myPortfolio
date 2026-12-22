@@ -9,7 +9,6 @@ import {
   Cpu,
   Image as ImageIcon,
   Layers,
-  MoreHorizontal,
   ShieldCheck,
   Zap,
 } from 'lucide-react'
@@ -28,11 +27,6 @@ interface SparkBurstProps {
   className?: string
 }
 
-interface ChipPalette {
-  color: string
-  darkColor: string
-}
-
 function SparkBurst({ className = '' }: SparkBurstProps): ReactElement {
   return (
     <svg
@@ -48,16 +42,6 @@ function SparkBurst({ className = '' }: SparkBurstProps): ReactElement {
       <path d="M21 25 L32 23" stroke="#EB1D42" strokeWidth="3.2" strokeLinecap="round" />
     </svg>
   )
-}
-
-const DEFAULT_CHIP_PALETTE: ChipPalette = { color: '#111111', darkColor: '#F8F6ED' }
-
-const CHIP_COLORS: Record<string, ChipPalette> = {
-  React: { color: '#149ECA', darkColor: '#38BDF8' },
-  TypeScript: { color: '#3178C6', darkColor: '#60A5FA' },
-  'Node.js': { color: '#3C873A', darkColor: '#4ADE80' },
-  'Express.js': { color: '#111111', darkColor: '#F8F6ED' },
-  MongoDB: { color: '#47A248', darkColor: '#4ADE80' },
 }
 
 const METRIC_BOX_CLASSES: Record<ShowcaseMetricBoxVariant, string> = {
@@ -168,31 +152,6 @@ export default function Top(): ReactElement {
                   <span>About Me</span>
                 </a>
               </div>
-
-              <div className="nb-hero-stack" aria-label="Core technologies">
-                {HERO_DATA.coreStackNames.map((name) => {
-                  const palette = CHIP_COLORS[name] || DEFAULT_CHIP_PALETTE
-                  return (
-                    <span
-                      key={name}
-                      title={name}
-                      className="nb-stack-chip"
-                      style={{ color: isDark ? palette.darkColor : palette.color }}
-                    >
-                      {resolveTechIcon(name, 18)}
-                    </span>
-                  )
-                })}
-                <a
-                  href="#skills"
-                  onClick={(e) => handleJump(e, 'skills')}
-                  className="nb-stack-chip nb-stack-more"
-                  aria-label="View all skills"
-                  title="View all skills"
-                >
-                  <MoreHorizontal size={16} />
-                </a>
-              </div>
             </div>
 
             <div className="nb-hero-visual">
@@ -276,6 +235,7 @@ export default function Top(): ReactElement {
                               type="button"
                               role="tab"
                               aria-selected={idx === showcaseIdx}
+                              aria-label={`${String(idx + 1).padStart(2, '0')} ${item.title}`}
                               className={idx === showcaseIdx ? 'is-active' : ''}
                               onClick={() => setShowcaseIdx(idx)}
                             >
@@ -297,6 +257,49 @@ export default function Top(): ReactElement {
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <div className="nb-hero-marquee" aria-label={HERO_DATA.marqueeTitle}>
+            <div className="nb-hero-marquee-head">
+              <span className="nb-hero-marquee-dot" aria-hidden="true" />
+              <span className="nb-hero-marquee-label">{HERO_DATA.marqueeTitle}</span>
+            </div>
+
+            <div className="nb-marquee-viewport">
+              {HERO_DATA.marqueeRows.map((row, rowIdx) => {
+                const isReverse = rowIdx % 2 === 1
+                return (
+                  <div
+                    key={rowIdx}
+                    className={`nb-marquee-row ${
+                      isReverse ? 'nb-marquee-row--right' : 'nb-marquee-row--left'
+                    } nb-marquee-row--${rowIdx + 1}`}
+                  >
+                    <div className="nb-marquee-track">
+                      {[0, 1, 2, 3].map((copyIdx) => (
+                        <div
+                          key={copyIdx}
+                          className="nb-marquee-group"
+                          aria-hidden={copyIdx > 0 ? true : undefined}
+                        >
+                          {row.map((item) => (
+                            <span key={`${copyIdx}-${item.name}`} className="nb-marquee-pill">
+                              <span
+                                className="nb-marquee-ico"
+                                style={{ color: isDark ? item.darkColor : item.color }}
+                              >
+                                {resolveTechIcon(item.iconKey, 15)}
+                              </span>
+                              <span>{item.name}</span>
+                            </span>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )
+              })}
             </div>
           </div>
 

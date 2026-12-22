@@ -60,13 +60,21 @@ export interface HeroStatItem {
   iconKey: HeroStatIconKey
 }
 
+export interface HeroMarqueeItem {
+  name: string
+  iconKey: string
+  color: string
+  darkColor: string
+}
+
 export interface HeroData {
   statusRole: string
   greetingText: string
   nameBadgeText: string
   leadText: string
   descText: string
-  coreStackNames: string[]
+  marqueeTitle: string
+  marqueeRows: HeroMarqueeItem[][]
   showcaseItems: ShowcaseItem[]
   bottomStats: HeroStatItem[]
 }

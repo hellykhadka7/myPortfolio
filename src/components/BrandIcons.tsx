@@ -6,8 +6,12 @@ import {
   Cpu,
   Database,
   Layers,
+  Plug,
+  ShieldCheck,
   Terminal,
+  Webhook,
 } from 'lucide-react'
+import { RiOpenaiFill } from 'react-icons/ri'
 import {
   SiCss,
   SiExpress,
@@ -16,9 +20,12 @@ import {
   SiGithub,
   SiHtml5,
   SiJavascript,
+  SiJsonwebtokens,
   SiMongodb,
+  SiMysql,
   SiNodedotjs,
   SiNumpy,
+  SiOpencv,
   SiPython,
   SiReact,
   SiScikitlearn,
@@ -26,6 +33,7 @@ import {
   SiTailwindcss,
   SiTypescript,
   SiVercel,
+  SiZod,
 } from 'react-icons/si'
 import type { BrandBadgeIconKey } from '../types/portfolio'
 
@@ -80,6 +88,14 @@ export type TechIconKey =
   | 'vscode'
   | 'vercel'
   | 'render'
+  | 'mysql'
+  | 'zod'
+  | 'jwt'
+  | 'openai'
+  | 'opencv'
+  | 'restapi'
+  | 'apiintegration'
+  | 'authorization'
   | 'JWT'
   | 'Zod'
 
@@ -233,57 +249,65 @@ export function RLangIcon({
 }
 
 const TECH_ICON_RENDERERS: Record<TechIconKey, IconRenderer> = {
-  react: (size) => <SiReact size={size} />,
-  React: (size) => <SiReact size={size} />,
-  typescript: (size) => <SiTypescript size={size} />,
-  TypeScript: (size) => <SiTypescript size={size} />,
-  javascript: (size) => <SiJavascript size={size} />,
-  JavaScript: (size) => <SiJavascript size={size} />,
-  tailwind: (size) => <SiTailwindcss size={size} />,
-  'Tailwind CSS': (size) => <SiTailwindcss size={size} />,
-  html: (size) => <SiHtml5 size={size} />,
-  HTML5: (size) => <SiHtml5 size={size} />,
-  css: (size) => <SiCss size={size} />,
-  CSS3: (size) => <SiCss size={size} />,
-  python: (size) => <SiPython size={size} />,
-  Python: (size) => <SiPython size={size} />,
+  react: (size) => <SiReact size={size} aria-hidden="true" />,
+  React: (size) => <SiReact size={size} aria-hidden="true" />,
+  typescript: (size) => <SiTypescript size={size} aria-hidden="true" />,
+  TypeScript: (size) => <SiTypescript size={size} aria-hidden="true" />,
+  javascript: (size) => <SiJavascript size={size} aria-hidden="true" />,
+  JavaScript: (size) => <SiJavascript size={size} aria-hidden="true" />,
+  tailwind: (size) => <SiTailwindcss size={size} aria-hidden="true" />,
+  'Tailwind CSS': (size) => <SiTailwindcss size={size} aria-hidden="true" />,
+  html: (size) => <SiHtml5 size={size} aria-hidden="true" />,
+  HTML5: (size) => <SiHtml5 size={size} aria-hidden="true" />,
+  css: (size) => <SiCss size={size} aria-hidden="true" />,
+  CSS3: (size) => <SiCss size={size} aria-hidden="true" />,
+  python: (size) => <SiPython size={size} aria-hidden="true" />,
+  Python: (size) => <SiPython size={size} aria-hidden="true" />,
   java: (size) => <JavaIcon size={size} />,
-  sql: (size) => <Database size={size} />,
+  sql: (size) => <Database size={size} aria-hidden="true" />,
   r: (size) => <RLangIcon size={size} />,
-  tanstack: (size) => <Layers size={size} />,
-  'TanStack Query': (size) => <Layers size={size} />,
-  recharts: (size) => <BarChart3 size={size} />,
-  Recharts: (size) => <BarChart3 size={size} />,
-  nodejs: (size) => <SiNodedotjs size={size} />,
-  'Node.js': (size) => <SiNodedotjs size={size} />,
-  express: (size) => <SiExpress size={size} />,
-  'Express.js': (size) => <SiExpress size={size} />,
-  fastapi: (size) => <SiFastapi size={size} />,
-  FastAPI: (size) => <SiFastapi size={size} />,
-  mongodb: (size) => <SiMongodb size={size} />,
-  MongoDB: (size) => <SiMongodb size={size} />,
-  sqlite: (size) => <SiSqlite size={size} />,
-  mediapipe: (size) => <Cpu size={size} />,
-  MediaPipe: (size) => <Cpu size={size} />,
-  scikitlearn: (size) => <SiScikitlearn size={size} />,
-  'Scikit-learn': (size) => <SiScikitlearn size={size} />,
-  numpy: (size) => <SiNumpy size={size} />,
-  git: (size) => <SiGit size={size} />,
-  github: (size) => <SiGithub size={size} />,
-  GitHub: (size) => <SiGithub size={size} />,
+  tanstack: (size) => <Layers size={size} aria-hidden="true" />,
+  'TanStack Query': (size) => <Layers size={size} aria-hidden="true" />,
+  recharts: (size) => <BarChart3 size={size} aria-hidden="true" />,
+  Recharts: (size) => <BarChart3 size={size} aria-hidden="true" />,
+  nodejs: (size) => <SiNodedotjs size={size} aria-hidden="true" />,
+  'Node.js': (size) => <SiNodedotjs size={size} aria-hidden="true" />,
+  express: (size) => <SiExpress size={size} aria-hidden="true" />,
+  'Express.js': (size) => <SiExpress size={size} aria-hidden="true" />,
+  fastapi: (size) => <SiFastapi size={size} aria-hidden="true" />,
+  FastAPI: (size) => <SiFastapi size={size} aria-hidden="true" />,
+  mongodb: (size) => <SiMongodb size={size} aria-hidden="true" />,
+  MongoDB: (size) => <SiMongodb size={size} aria-hidden="true" />,
+  sqlite: (size) => <SiSqlite size={size} aria-hidden="true" />,
+  mediapipe: (size) => <Cpu size={size} aria-hidden="true" />,
+  MediaPipe: (size) => <Cpu size={size} aria-hidden="true" />,
+  scikitlearn: (size) => <SiScikitlearn size={size} aria-hidden="true" />,
+  'Scikit-learn': (size) => <SiScikitlearn size={size} aria-hidden="true" />,
+  numpy: (size) => <SiNumpy size={size} aria-hidden="true" />,
+  git: (size) => <SiGit size={size} aria-hidden="true" />,
+  github: (size) => <SiGithub size={size} aria-hidden="true" />,
+  GitHub: (size) => <SiGithub size={size} aria-hidden="true" />,
   vscode: (size) => <VsCodeIcon size={size} />,
-  vercel: (size) => <SiVercel size={size} />,
+  vercel: (size) => <SiVercel size={size} aria-hidden="true" />,
   render: (size) => <RenderIcon size={size} />,
-  JWT: (size) => <Braces size={size} />,
-  Zod: (size) => <Braces size={size} />,
+  mysql: (size) => <SiMysql size={size} aria-hidden="true" />,
+  zod: (size) => <SiZod size={size} aria-hidden="true" />,
+  jwt: (size) => <SiJsonwebtokens size={size} aria-hidden="true" />,
+  openai: (size) => <RiOpenaiFill size={size} aria-hidden="true" />,
+  opencv: (size) => <SiOpencv size={size} aria-hidden="true" />,
+  restapi: (size) => <Webhook size={size} aria-hidden="true" />,
+  apiintegration: (size) => <Plug size={size} aria-hidden="true" />,
+  authorization: (size) => <ShieldCheck size={size} aria-hidden="true" />,
+  JWT: (size) => <Braces size={size} aria-hidden="true" />,
+  Zod: (size) => <Braces size={size} aria-hidden="true" />,
 }
 
 const BRAND_BADGE_RENDERERS: Record<BrandBadgeIconKey, IconRenderer> = {
   microsoft: (size) => <MicrosoftIcon size={size} />,
-  chart: (size) => <BarChart3 size={size} />,
-  layers: (size) => <Layers size={size} />,
-  terminal: (size) => <Terminal size={size} />,
-  code: (size) => <Code2 size={size} />,
+  chart: (size) => <BarChart3 size={size} aria-hidden="true" />,
+  layers: (size) => <Layers size={size} aria-hidden="true" />,
+  terminal: (size) => <Terminal size={size} aria-hidden="true" />,
+  code: (size) => <Code2 size={size} aria-hidden="true" />,
 }
 
 function isKnownTechIconKey(key: string): key is TechIconKey {
@@ -298,7 +322,7 @@ export function resolveTechIcon(key: TechIconKey | (string & {}), size = 16): Re
   if (isKnownTechIconKey(key)) {
     return TECH_ICON_RENDERERS[key](size)
   }
-  return <Code2 size={size} />
+  return <Code2 size={size} aria-hidden="true" />
 }
 
 export function resolveBrandBadgeIcon(
@@ -308,5 +332,5 @@ export function resolveBrandBadgeIcon(
   if (isKnownBadgeIconKey(key)) {
     return BRAND_BADGE_RENDERERS[key](size)
   }
-  return <Code2 size={size} />
+  return <Code2 size={size} aria-hidden="true" />
 }

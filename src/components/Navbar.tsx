@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { ExternalLink, Github, Menu, Moon, Sun, X } from 'lucide-react'
 import { SITE_CONFIG } from '../data/siteConfig'
 import { scrollToSection } from '../hooks/useStickyPanelTop'
@@ -10,9 +10,22 @@ import type { SectionId } from '../types/portfolio'
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeId, setActiveId] = useState<SectionId>('Top')
+  const menuBtnRef = useRef<HTMLButtonElement | null>(null)
   const { isDark, toggleTheme } = useTheme()
 
   const closeMenu = () => setMenuOpen(false)
+
+  useEffect(() => {
+    if (!menuOpen) return undefined
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false)
+        menuBtnRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [menuOpen])
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof document === 'undefined') {
@@ -79,7 +92,7 @@ export default function Navbar() {
             <span
               className="nb-nav-disabled is-disabled"
               aria-disabled="true"
-              title="Add Resume PDF and configure resumeUrl in src/data/siteConfig.js"
+              title="Add Resume PDF and configure resumeUrl in src/data/siteConfig.ts"
             >
               Resume
             </span>
@@ -94,7 +107,11 @@ export default function Navbar() {
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             title={isDark ? 'Light theme' : 'Dark theme'}
           >
-            {isDark ? <Moon size={15} strokeWidth={2.3} /> : <Sun size={15} strokeWidth={2.3} />}
+            {isDark ? (
+              <Moon size={15} strokeWidth={2.3} aria-hidden="true" />
+            ) : (
+              <Sun size={15} strokeWidth={2.3} aria-hidden="true" />
+            )}
           </button>
 
           <a
@@ -102,20 +119,26 @@ export default function Navbar() {
             href={SITE_CONFIG.githubUrl}
             target="_blank"
             rel="noreferrer"
+            aria-label="GitHub profile"
           >
-            <Github size={16} strokeWidth={2.3} />
+            <Github size={16} strokeWidth={2.3} aria-hidden="true" />
             <span>GitHub</span>
-            <ExternalLink size={13} strokeWidth={2.3} />
+            <ExternalLink size={13} strokeWidth={2.3} aria-hidden="true" />
           </a>
 
           <button
+            ref={menuBtnRef}
             type="button"
             className="nb-menu-btn"
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
             aria-expanded={menuOpen}
           >
-            {menuOpen ? <X size={20} strokeWidth={2.4} /> : <Menu size={20} strokeWidth={2.4} />}
+            {menuOpen ? (
+              <X size={20} strokeWidth={2.4} aria-hidden="true" />
+            ) : (
+              <Menu size={20} strokeWidth={2.4} aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
@@ -145,7 +168,7 @@ export default function Navbar() {
             <span
               className="nb-nav-disabled is-disabled"
               aria-disabled="true"
-              title="Add Resume PDF and configure resumeUrl in src/data/siteConfig.js"
+              title="Add Resume PDF and configure resumeUrl in src/data/siteConfig.ts"
             >
               Resume
             </span>
@@ -157,9 +180,9 @@ export default function Navbar() {
             rel="noreferrer"
             onClick={closeMenu}
           >
-            <Github size={16} />
+            <Github size={16} aria-hidden="true" />
             <span>GitHub</span>
-            <ExternalLink size={13} />
+            <ExternalLink size={13} aria-hidden="true" />
           </a>
         </nav>
       )}

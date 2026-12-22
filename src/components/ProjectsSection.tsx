@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, m } from 'framer-motion'
 import {
   ArrowUpRight,
   Award,
@@ -174,7 +174,7 @@ export default function ProjectsSection(): ReactElement {
             </div>
 
             <AnimatePresence mode="wait">
-              <motion.div
+              <m.div
                 key={featured.title}
                 className="nb-featured-grid"
                 initial={{ opacity: 0, y: 8 }}
@@ -252,7 +252,7 @@ export default function ProjectsSection(): ReactElement {
                         type="button"
                         disabled
                         className="nb-fbtn nb-fbtn--primary is-disabled"
-                        title="Configure liveUrl in src/data/projectsData.js"
+                        title="Configure liveUrl in src/data/projectsData.ts"
                       >
                         <ExternalLink size={15} />
                         <span>Live Demo</span>
@@ -274,7 +274,7 @@ export default function ProjectsSection(): ReactElement {
                         type="button"
                         disabled
                         className="nb-fbtn nb-fbtn--white is-disabled"
-                        title="Configure githubUrl in src/data/projectsData.js"
+                        title="Configure githubUrl in src/data/projectsData.ts"
                       >
                         <Code2 size={15} />
                         <span>View Code</span>
@@ -318,18 +318,30 @@ export default function ProjectsSection(): ReactElement {
                       rel="noopener noreferrer"
                       className="nb-featured-preview"
                     >
-                      <img src={featured.image} alt={featured.title} loading="eager" />
+                      <img
+                        src={featured.image}
+                        alt={`${featured.title} project preview`}
+                        loading="eager"
+                      />
                     </a>
                   ) : (
                     <div className="nb-featured-preview">
-                      <img src={featured.image} alt={featured.title} loading="eager" />
+                      <img
+                        src={featured.image}
+                        alt={`${featured.title} project preview`}
+                        loading="eager"
+                      />
                     </div>
                   )}
                 </div>
-              </motion.div>
+              </m.div>
             </AnimatePresence>
 
-            <div className="nb-featured-dots" aria-label="Featured projects rotation">
+            <div
+              className="nb-featured-dots"
+              role="group"
+              aria-label="Featured projects rotation"
+            >
               {ALL_PROJECTS.map((proj, idx) => (
                 <button
                   key={proj.title}
@@ -337,6 +349,7 @@ export default function ProjectsSection(): ReactElement {
                   onClick={() => setFeaturedIndex(idx)}
                   className={`nb-dot-btn ${idx === featuredIndex ? 'is-active' : ''}`}
                   aria-label={`Show ${proj.title}`}
+                  aria-pressed={idx === featuredIndex}
                 />
               ))}
             </div>
@@ -369,14 +382,16 @@ export default function ProjectsSection(): ReactElement {
               })}
             </div>
 
-            <label className="nb-search">
-              <Search size={15} />
+            <label htmlFor="projects-search" className="nb-search">
+              <span className="nb-sr-only">Search projects</span>
+              <Search size={15} aria-hidden="true" />
               <input
+                id="projects-search"
+                name="projectsSearch"
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search projects..."
-                aria-label="Search projects"
               />
             </label>
           </div>
@@ -388,26 +403,23 @@ export default function ProjectsSection(): ReactElement {
                 const primaryHref = project.liveUrl || project.githubUrl
                 const isSelected = globalIdx === featuredIndex
                 return (
-                  <article
-                    key={project.title}
-                    className="nb-card nb-project-card"
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Select ${project.title} in featured spotlight`}
-                    aria-pressed={isSelected}
-                    onClick={() => {
-                      if (globalIdx !== -1) setFeaturedIndex(globalIdx)
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.target !== e.currentTarget) return
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
+                  <article key={project.title} className="nb-card nb-project-card">
+                    <button
+                      type="button"
+                      className="nb-project-card-trigger"
+                      aria-label={`Show ${project.title} in featured spotlight`}
+                      aria-pressed={isSelected}
+                      onClick={() => {
                         if (globalIdx !== -1) setFeaturedIndex(globalIdx)
-                      }
-                    }}
-                  >
+                      }}
+                    />
+
                     <div className="nb-project-thumb">
-                      <img src={project.image} alt={project.title} loading="lazy" />
+                      <img
+                        src={project.image}
+                        alt={`${project.title} project preview`}
+                        loading="lazy"
+                      />
                     </div>
 
                     <div className="nb-project-body">
@@ -420,17 +432,16 @@ export default function ProjectsSection(): ReactElement {
                             rel="noopener noreferrer"
                             className="nb-project-open"
                             aria-label={`Open ${project.title}`}
-                            onClick={(e) => e.stopPropagation()}
                           >
-                            <ArrowUpRight size={16} />
+                            <ArrowUpRight size={16} aria-hidden="true" />
                           </a>
                         ) : (
                           <span
                             className="nb-project-open is-disabled"
                             aria-disabled="true"
-                            title="Configure project URL in src/data/projectsData.js"
+                            title="Configure project URL in src/data/projectsData.ts"
                           >
-                            <ArrowUpRight size={16} />
+                            <ArrowUpRight size={16} aria-hidden="true" />
                           </span>
                         )}
                       </div>
@@ -441,7 +452,6 @@ export default function ProjectsSection(): ReactElement {
                           target="_blank"
                           rel="noopener noreferrer"
                           className="nb-project-title"
-                          onClick={(e) => e.stopPropagation()}
                         >
                           <h3>{project.title}</h3>
                         </a>

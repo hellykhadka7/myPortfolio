@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useState, type ReactElement } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import { Layers, LayoutGrid, Monitor, Search, Server } from 'lucide-react'
 import { resolveTechIcon } from './BrandIcons'
 import { SKILLS_GROUPS } from '../data/skillsData'
@@ -96,14 +96,16 @@ export default function SkillsSection(): ReactElement {
               ))}
             </div>
 
-            <label className="nb-search">
-              <Search size={15} />
+            <label htmlFor="skills-search" className="nb-search">
+              <span className="nb-sr-only">Search skills</span>
+              <Search size={15} aria-hidden="true" />
               <input
+                id="skills-search"
+                name="skillsSearch"
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search skills..."
-                aria-label="Search skills"
               />
             </label>
           </div>
@@ -130,7 +132,7 @@ export default function SkillsSection(): ReactElement {
                           <span className="nb-skill-name">{skill.name}</span>
                           <span className="nb-skill-pct">{skill.level}%</span>
                         </div>
-                        <motion.div
+                        <m.div
                           className="nb-skill-track"
                           role="img"
                           aria-label={`${skill.name}: ${skill.level}%`}
@@ -138,7 +140,7 @@ export default function SkillsSection(): ReactElement {
                           whileInView="visible"
                           viewport={{ once: true, amount: 0.2 }}
                         >
-                          <motion.div
+                          <m.div
                             className="nb-skill-fill"
                             variants={{
                               hidden: { width: 0 },
@@ -146,7 +148,7 @@ export default function SkillsSection(): ReactElement {
                             }}
                             transition={{ duration: 0.9, ease: 'easeOut' }}
                           />
-                        </motion.div>
+                        </m.div>
                       </div>
                     ))}
                   </div>

@@ -66,7 +66,7 @@ export default function Footer(): ReactElement {
                 <span
                   className="nb-footer-pill-disabled is-disabled"
                   aria-disabled="true"
-                  title="Add Resume PDF and configure resumeUrl in src/data/siteConfig.js"
+                  title="Add Resume PDF and configure resumeUrl in src/data/siteConfig.ts"
                 >
                   Resume
                 </span>

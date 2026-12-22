@@ -4,11 +4,11 @@ import {
   useEffect,
   useRef,
   useState,
-  type KeyboardEvent,
+  type FocusEvent,
   type MouseEvent,
   type ReactElement,
 } from 'react'
-import { motion } from 'framer-motion'
+import { m } from 'framer-motion'
 import {
   ArrowUpRight,
   Award,
@@ -62,7 +62,7 @@ function CertPaperPreview({ cert }: CertPaperPreviewProps): ReactElement {
       <div className="nb-cert-paper nb-cert-paper--photo">
         <img
           src={cert.image}
-          alt={cert.title}
+          alt={`${cert.title} certificate preview`}
           className="nb-cert-photo"
           loading="eager"
         />
@@ -110,19 +110,85 @@ export default function TopMid(): ReactElement {
   const total = certs.length
   const [activeIndex, setActiveIndex] = useState<number>(total > 1 ? 1 : 0)
   const [isPaused, setIsPaused] = useState<boolean>(false)
+  const [isFocusWithin, setIsFocusWithin] = useState<boolean>(false)
   const panelRef = useRef<HTMLElement | null>(null)
+  const focusRafRef = useRef<number | null>(null)
   const stickyTop = useStickyPanelTop(panelRef)
 
   const prevIndex = total > 0 ? (activeIndex - 1 + total) % total : 0
   const nextIndex = total > 0 ? (activeIndex + 1) % total : 0
 
   useEffect(() => {
-    if (isPaused || total <= 1) return undefined
+    if (isPaused || isFocusWithin || total <= 1) return undefined
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % total)
     }, 4500)
     return () => clearInterval(timer)
-  }, [isPaused, total])
+  }, [isPaused, isFocusWithin, total])
+
+  useEffect(() => {
+    return () => {
+      if (focusRafRef.current !== null) {
+        cancelAnimationFrame(focusRafRef.current)
+      }
+    }
+  }, [])
+
+  const handlePanelFocusCapture = (e: FocusEvent<HTMLElement>): void => {
+    const target = e.target
+    if (typeof window === 'undefined' || !(target instanceof HTMLElement)) return
+
+    if (focusRafRef.current !== null) {
+      cancelAnimationFrame(focusRafRef.current)
+    }
+
+    focusRafRef.current = requestAnimationFrame(() => {
+      focusRafRef.current = null
+      const panelEl = panelRef.current
+      if (!panelEl || !target.isConnected || !panelEl.contains(target)) return
+
+      const panels = Array.from(document.querySelectorAll<HTMLElement>('.nb-panel'))
+      const panelIdx = panels.indexOf(panelEl)
+      const laterPanels = panelIdx >= 0 ? panels.slice(panelIdx + 1) : []
+      const coveringTop =
+        laterPanels.length > 0
+          ? Math.min(...laterPanels.map((p) => p.getBoundingClientRect().top))
+          : window.innerHeight
+
+      const headerEl = document.getElementById('Navbar')
+      const minVisibleTop = (headerEl ? headerEl.getBoundingClientRect().bottom : 0) + 14
+      const clearGap = 16
+      const visibleBottom = Math.min(window.innerHeight, coveringTop) - clearGap
+
+      const targetRect = target.getBoundingClientRect()
+      if (targetRect.bottom <= visibleBottom && targetRect.top >= minVisibleTop) {
+        return
+      }
+
+      const panelRect = panelEl.getBoundingClientRect()
+      const nextFlowEl = panelEl.nextElementSibling
+      const aboutEndDocY = nextFlowEl
+        ? nextFlowEl.getBoundingClientRect().top + window.scrollY
+        : panelRect.bottom + window.scrollY
+      const aboutTopDocY = aboutEndDocY - panelRect.height
+      const distFromAboutTop = targetRect.top - panelRect.top
+
+      const idealScrollForTargetTop = Math.max(
+        0,
+        Math.round(aboutTopDocY + distFromAboutTop - minVisibleTop)
+      )
+      const maxUnoccludedScroll = Math.max(0, Math.round(aboutEndDocY - window.innerHeight))
+      const nextScrollY = Math.min(idealScrollForTargetTop, maxUnoccludedScroll)
+
+      if (Math.abs(nextScrollY - window.scrollY) <= 2) return
+
+      if (window.__lenis && typeof window.__lenis.scrollTo === 'function') {
+        window.__lenis.scrollTo(nextScrollY, { immediate: true })
+      } else {
+        window.scrollTo({ top: nextScrollY, behavior: 'auto' })
+      }
+    })
+  }
 
   return (
     <section
@@ -130,6 +196,7 @@ export default function TopMid(): ReactElement {
       className="nb-panel nb-panel--about"
       style={{ top: `${stickyTop}px`, zIndex: 20 }}
       aria-label="About, Education and Certifications"
+      onFocusCapture={handlePanelFocusCapture}
     >
       <div className="nb-panel-body">
         <div className="nb-panel-inner nb-about-stack">
@@ -186,6 +253,13 @@ export default function TopMid(): ReactElement {
             className="nb-card nb-certs-card"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
+            onFocusCapture={() => setIsFocusWithin(true)}
+            onBlurCapture={(e) => {
+              const nextFocused = e.relatedTarget
+              if (!(nextFocused instanceof Node) || !e.currentTarget.contains(nextFocused)) {
+                setIsFocusWithin(false)
+              }
+            }}
           >
             <div className="nb-certs-head">
               <div>
@@ -238,7 +312,7 @@ export default function TopMid(): ReactElement {
               </button>
 
               <div className="nb-certs-viewport">
-                <motion.div
+                <m.div
                   className="nb-cert-backdrop"
                   initial={false}
                   animate={{
@@ -284,14 +358,6 @@ export default function TopMid(): ReactElement {
                     targetX = '158%'
                   }
 
-                  const handleCardKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-                    if (!isSide) return
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      setActiveIndex(idx)
-                    }
-                  }
-
                   const handleDetailsClick = (e: MouseEvent<HTMLAnchorElement>) => {
                     if (!isActive) {
                       e.preventDefault()
@@ -303,7 +369,7 @@ export default function TopMid(): ReactElement {
                   }
 
                   return (
-                    <motion.div
+                    <m.div
                       key={cert.title}
                       className={`nb-cert-slide ${isActive ? 'is-active' : ''} ${isSide ? 'is-side' : ''}`}
                       initial={false}
@@ -324,16 +390,24 @@ export default function TopMid(): ReactElement {
                         visibility: isVisible ? 'visible' : 'hidden',
                       }}
                     >
-                      <div
-                        className={`nb-cert-card ${isActive ? 'is-active' : ''}`}
-                        role={isSide ? 'button' : undefined}
-                        tabIndex={isSide ? 0 : undefined}
-                        aria-label={isSide ? `Focus ${cert.title} certificate` : undefined}
-                        onClick={() => {
-                          if (!isActive) setActiveIndex(idx)
-                        }}
-                        onKeyDown={handleCardKeyDown}
-                      >
+                      <div className={`nb-cert-card ${isActive ? 'is-active' : ''}`}>
+                        {(isSide || isActive) && (
+                          <button
+                            type="button"
+                            className="nb-cert-card-trigger"
+                            aria-label={
+                              isActive
+                                ? `${cert.title} certificate (currently selected)`
+                                : `Focus ${cert.title} certificate`
+                            }
+                            aria-pressed={isActive}
+                            onClick={() => {
+                              if (!isActive) {
+                                setActiveIndex(idx)
+                              }
+                            }}
+                          />
+                        )}
                         <CertPaperPreview cert={cert} />
 
                         <div className="nb-cert-footer">
@@ -342,7 +416,7 @@ export default function TopMid(): ReactElement {
                           </span>
                           <div className="nb-cert-footer-text">
                             <strong>{cert.title}</strong>
-                            {certUrl ? (
+                            {certUrl && isActive ? (
                               <a
                                 href={certUrl}
                                 target={isExternal ? '_blank' : undefined}
@@ -351,15 +425,24 @@ export default function TopMid(): ReactElement {
                                 onClick={handleDetailsClick}
                               >
                                 <span>Certificate Details</span>
-                                <ArrowUpRight size={13} strokeWidth={2.5} />
+                                <ArrowUpRight size={13} strokeWidth={2.5} aria-hidden="true" />
                               </a>
                             ) : (
-                              <span className="nb-cert-details">{cert.issuer}</span>
+                              <span className="nb-cert-details">
+                                {certUrl ? (
+                                  <>
+                                    <span>Certificate Details</span>
+                                    <ArrowUpRight size={13} strokeWidth={2.5} aria-hidden="true" />
+                                  </>
+                                ) : (
+                                  cert.issuer
+                                )}
+                              </span>
                             )}
                           </div>
                         </div>
                       </div>
-                    </motion.div>
+                    </m.div>
                   )
                 })}
               </div>

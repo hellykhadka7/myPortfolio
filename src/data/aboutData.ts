@@ -7,7 +7,7 @@ export const ABOUT_DATA: AboutData = {
   titleStart: 'A Little ',
   titleAccent: 'About Me.',
   paragraphs: [
-    'Computer Science and Engineering graduate (B.Tech, 2022–2026, CGPA: 7.68/10) from Sri Venkateswara College of Engineering & Technology, Chittoor, focused on full-stack web development through personal projects. I build responsive applications, RESTful backends, and authenticated workflows using React, TypeScript, Node.js, Express.js, MongoDB, SQLite, and Tailwind CSS — across full-stack products like PrepForge and WanderStay, as well as real-time FastAPI web apps.',
+    'Computer Science and Engineering graduate (B.Tech, 2022–2026, CGPA: 7.68/10) from Sri Venkateswara College of Engineering & Technology, Chittoor, focused on full-stack web development through personal projects. I build responsive applications, RESTful backends, and authenticated workflows using React, TypeScript, Node.js, Express.js, MongoDB, SQLite, and Tailwind CSS across full-stack products like PrepForge and WanderStay, as well as real-time FastAPI web apps.',
     "When I'm not building applications or sharpening my DSA and problem-solving skills, you'll find me reading random stuff or gaming.",
   ],
   focusTags: [
