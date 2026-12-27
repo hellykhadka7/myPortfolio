@@ -1,16 +1,18 @@
+import type { ProjectCategory, ProjectItem } from '../types/portfolio'
+
 // Centralized, configurable projects dataset sourced strictly from Gaurab's resume.
 // Unavailable live/repository links remain null (disabled cleanly in UI) until real URLs are provided.
 // Configuration format example:
 //   liveUrl: 'https://example.com/live-app'
 //   githubUrl: 'https://example.com/repo'
 
-export const PROJECT_CATEGORIES = [
+export const PROJECT_CATEGORIES: ProjectCategory[] = [
   { id: 'all', label: 'All Projects', iconKey: 'grid' },
   { id: 'fullstack', label: 'Full-Stack', iconKey: 'monitor' },
   { id: 'ai', label: 'AI / ML', iconKey: 'sparkles' },
 ]
 
-export const ALL_PROJECTS = [
+export const ALL_PROJECTS: ProjectItem[] = [
   {
     id: 'prepforge',
     title: 'PrepForge',

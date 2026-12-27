@@ -1,7 +1,9 @@
+import type { SiteConfig } from '../types/portfolio'
+
 // Centralized site-wide configuration for Gaurab Khadka's portfolio.
 // Update resumeUrl once Gaurab_Khadka_Resume.pdf is placed inside public/ or hosted externally.
 
-export const SITE_CONFIG = {
+export const SITE_CONFIG: SiteConfig = {
   brand: {
     first: 'Gaurab',
     accent: '.',

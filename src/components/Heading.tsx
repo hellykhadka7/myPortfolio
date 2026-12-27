@@ -1,5 +1,32 @@
-import { useRef, useEffect, useState, useMemo } from 'react'
-import { useSprings, animated } from '@react-spring/web'
+'use client'
+
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { animated, easings, useSprings } from '@react-spring/web'
+
+export type BlurTextAnimateBy = 'words' | 'letters'
+export type BlurTextDirection = 'top' | 'bottom'
+export type BlurTextEasingName = Exclude<keyof typeof easings, 'steps'>
+export type BlurTextEasing = BlurTextEasingName | ((t: number) => number)
+
+export interface BlurTextFrame {
+  filter?: string
+  opacity?: number
+  transform?: string
+}
+
+export interface BlurTextProps {
+  text?: string
+  delay?: number
+  className?: string
+  animateBy?: BlurTextAnimateBy
+  direction?: BlurTextDirection
+  threshold?: number
+  rootMargin?: string
+  animationFrom?: BlurTextFrame
+  animationTo?: BlurTextFrame[]
+  easing?: BlurTextEasing
+  onAnimationComplete?: () => void
+}
 
 const BlurText = ({
   text = '',
@@ -13,18 +40,21 @@ const BlurText = ({
   animationTo,
   easing = 'easeOutCubic',
   onAnimationComplete,
-}) => {
+}: BlurTextProps) => {
   const elements = useMemo(
     () => (animateBy === 'words' ? text.split(' ') : text.split('')),
     [animateBy, text]
   )
   const [inView, setInView] = useState(false)
-  const ref = useRef(null)
+  const ref = useRef<HTMLParagraphElement | null>(null)
   const completedRef = useRef(false)
-  const onCompleteRef = useRef(onAnimationComplete)
-  onCompleteRef.current = onAnimationComplete
+  const onCompleteRef = useRef<(() => void) | undefined>(onAnimationComplete)
 
-  const defaultFrom = useMemo(
+  useEffect(() => {
+    onCompleteRef.current = onAnimationComplete
+  }, [onAnimationComplete])
+
+  const defaultFrom = useMemo<BlurTextFrame>(
     () =>
       animationFrom ||
       (direction === 'top'
@@ -33,7 +63,7 @@ const BlurText = ({
     [animationFrom, direction]
   )
 
-  const defaultTo = useMemo(
+  const defaultTo = useMemo<BlurTextFrame[]>(
     () =>
       animationTo || [
         {
@@ -46,9 +76,14 @@ const BlurText = ({
     [animationTo, direction]
   )
 
+  const resolvedEasing = useMemo<(t: number) => number>(
+    () => (typeof easing === 'function' ? easing : easings[easing] ?? easings.easeOutCubic),
+    [easing]
+  )
+
   useEffect(() => {
     const node = ref.current
-    if (!node) return undefined
+    if (!node || typeof IntersectionObserver === 'undefined') return undefined
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -65,13 +100,15 @@ const BlurText = ({
     return () => observer.disconnect()
   }, [threshold, rootMargin])
 
+  const targetFrame = defaultTo[defaultTo.length - 1] ?? defaultFrom
+
   const [springs] = useSprings(
     elements.length,
     (i) => ({
       from: defaultFrom,
-      to: inView ? defaultTo[defaultTo.length - 1] : defaultFrom,
+      to: inView ? targetFrame : defaultFrom,
       delay: i * delay,
-      config: { easing },
+      config: { easing: resolvedEasing },
       onRest: () => {
         if (inView && i === elements.length - 1 && !completedRef.current) {
           completedRef.current = true
@@ -79,7 +116,7 @@ const BlurText = ({
         }
       },
     }),
-    [inView, elements.length, delay, defaultFrom, defaultTo, easing]
+    [inView, elements.length, delay, defaultFrom, targetFrame, resolvedEasing]
   )
 
   return (

@@ -1,8 +1,16 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+'use client'
+
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type MouseEvent,
+  type ReactElement,
+} from 'react'
+import { m } from 'framer-motion'
 import {
   ArrowUpRight,
-  Award,
   Calendar,
   ChevronLeft,
   ChevronRight,
@@ -13,10 +21,19 @@ import {
   Terminal,
 } from 'lucide-react'
 import { resolveBrandBadgeIcon } from './BrandIcons'
-import { ABOUT_DATA } from './data/aboutData'
-import { useStickyPanelTop } from './useStickyPanelTop'
+import { ABOUT_DATA } from '../data/aboutData'
+import { useStickyPanelTop } from '../hooks/useStickyPanelTop'
+import type {
+  CertificationItem,
+  EducationIconKey,
+  FocusIconKey,
+} from '../types/portfolio'
 
-function getFocusIcon(iconKey) {
+interface CertPaperPreviewProps {
+  cert: CertificationItem
+}
+
+function getFocusIcon(iconKey: FocusIconKey): ReactElement {
   switch (iconKey) {
     case 'code':
       return <Code2 size={15} />
@@ -29,7 +46,7 @@ function getFocusIcon(iconKey) {
   }
 }
 
-function getEduIcon(iconKey) {
+function getEduIcon(iconKey: EducationIconKey): ReactElement {
   switch (iconKey) {
     case 'grad':
       return <GraduationCap size={18} strokeWidth={2.2} />
@@ -38,73 +55,112 @@ function getEduIcon(iconKey) {
   }
 }
 
-function CertPaperPreview({ cert }) {
-  if (cert.image) {
-    return (
-      <div className="nb-cert-paper nb-cert-paper--photo">
-        <img
-          src={cert.image}
-          alt={cert.title}
-          className="nb-cert-photo"
-          loading="eager"
-        />
-      </div>
-    )
-  }
-
+function CertPaperPreview({ cert }: CertPaperPreviewProps): ReactElement {
   return (
-    <div className={`nb-cert-paper nb-cert-paper--${cert.variant || 'indigo'}`}>
-      {cert.ribbon && (
-        <span className="nb-cert-ribbon" aria-hidden="true">
-          <Award size={15} strokeWidth={2.2} />
-        </span>
-      )}
-
-      <div className="nb-cert-paper-inner">
-        <div className="nb-cert-issuer">
-          {resolveBrandBadgeIcon(cert.iconKey, 15)}
-          <span>{cert.issuer}</span>
-        </div>
-
-        <div className="nb-cert-heading">{cert.heading}</div>
-
-        <div className="nb-cert-recipient">
-          <strong>{cert.recipient}</strong>
-        </div>
-
-        <p className="nb-cert-desc">{cert.body}</p>
-
-        {cert.sign && <div className="nb-cert-sign">{cert.sign}</div>}
-      </div>
+    <div className="nb-cert-paper nb-cert-paper--photo">
+      <img
+        src={cert.image}
+        alt={`${cert.title} (${cert.issuer}) certificate cover`}
+        width={1200}
+        height={800}
+        className="nb-cert-photo"
+        loading="eager"
+      />
     </div>
   )
 }
 
-function getCircularOffset(index, active, total) {
+function getCircularOffset(index: number, active: number, total: number): number {
   let diff = (index - active) % total
   if (diff < 0) diff += total
   if (diff > total / 2) diff -= total
   return diff
 }
 
-export default function TopMid() {
+export default function TopMid(): ReactElement {
   const certs = ABOUT_DATA.certifications
   const total = certs.length
-  const [activeIndex, setActiveIndex] = useState(total > 1 ? 1 : 0)
-  const [isPaused, setIsPaused] = useState(false)
-  const panelRef = useRef(null)
+  const [activeIndex, setActiveIndex] = useState<number>(0)
+  const [isPaused, setIsPaused] = useState<boolean>(false)
+  const [isFocusWithin, setIsFocusWithin] = useState<boolean>(false)
+  const panelRef = useRef<HTMLElement | null>(null)
+  const focusRafRef = useRef<number | null>(null)
   const stickyTop = useStickyPanelTop(panelRef)
 
-  const prevIndex = (activeIndex - 1 + total) % total
-  const nextIndex = (activeIndex + 1) % total
+  const prevIndex = total > 0 ? (activeIndex - 1 + total) % total : 0
+  const nextIndex = total > 0 ? (activeIndex + 1) % total : 0
 
   useEffect(() => {
-    if (isPaused || total <= 1) return undefined
+    if (isPaused || isFocusWithin || total <= 1) return undefined
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % total)
     }, 4500)
     return () => clearInterval(timer)
-  }, [isPaused, total])
+  }, [isPaused, isFocusWithin, total])
+
+  useEffect(() => {
+    return () => {
+      if (focusRafRef.current !== null) {
+        cancelAnimationFrame(focusRafRef.current)
+      }
+    }
+  }, [])
+
+  const handlePanelFocusCapture = (e: FocusEvent<HTMLElement>): void => {
+    const target = e.target
+    if (typeof window === 'undefined' || !(target instanceof HTMLElement)) return
+
+    if (focusRafRef.current !== null) {
+      cancelAnimationFrame(focusRafRef.current)
+    }
+
+    focusRafRef.current = requestAnimationFrame(() => {
+      focusRafRef.current = null
+      const panelEl = panelRef.current
+      if (!panelEl || !target.isConnected || !panelEl.contains(target)) return
+
+      const panels = Array.from(document.querySelectorAll<HTMLElement>('.nb-panel'))
+      const panelIdx = panels.indexOf(panelEl)
+      const laterPanels = panelIdx >= 0 ? panels.slice(panelIdx + 1) : []
+      const coveringTop =
+        laterPanels.length > 0
+          ? Math.min(...laterPanels.map((p) => p.getBoundingClientRect().top))
+          : window.innerHeight
+
+      const headerEl = document.getElementById('Navbar')
+      const minVisibleTop = (headerEl ? headerEl.getBoundingClientRect().bottom : 0) + 14
+      const clearGap = 16
+      const visibleBottom = Math.min(window.innerHeight, coveringTop) - clearGap
+
+      const targetRect = target.getBoundingClientRect()
+      if (targetRect.bottom <= visibleBottom && targetRect.top >= minVisibleTop) {
+        return
+      }
+
+      const panelRect = panelEl.getBoundingClientRect()
+      const nextFlowEl = panelEl.nextElementSibling
+      const aboutEndDocY = nextFlowEl
+        ? nextFlowEl.getBoundingClientRect().top + window.scrollY
+        : panelRect.bottom + window.scrollY
+      const aboutTopDocY = aboutEndDocY - panelRect.height
+      const distFromAboutTop = targetRect.top - panelRect.top
+
+      const idealScrollForTargetTop = Math.max(
+        0,
+        Math.round(aboutTopDocY + distFromAboutTop - minVisibleTop)
+      )
+      const maxUnoccludedScroll = Math.max(0, Math.round(aboutEndDocY - window.innerHeight))
+      const nextScrollY = Math.min(idealScrollForTargetTop, maxUnoccludedScroll)
+
+      if (Math.abs(nextScrollY - window.scrollY) <= 2) return
+
+      if (window.__lenis && typeof window.__lenis.scrollTo === 'function') {
+        window.__lenis.scrollTo(nextScrollY, { immediate: true })
+      } else {
+        window.scrollTo({ top: nextScrollY, behavior: 'auto' })
+      }
+    })
+  }
 
   return (
     <section
@@ -112,6 +168,7 @@ export default function TopMid() {
       className="nb-panel nb-panel--about"
       style={{ top: `${stickyTop}px`, zIndex: 20 }}
       aria-label="About, Education and Certifications"
+      onFocusCapture={handlePanelFocusCapture}
     >
       <div className="nb-panel-body">
         <div className="nb-panel-inner nb-about-stack">
@@ -168,6 +225,13 @@ export default function TopMid() {
             className="nb-card nb-certs-card"
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
+            onFocusCapture={() => setIsFocusWithin(true)}
+            onBlurCapture={(e) => {
+              const nextFocused = e.relatedTarget
+              if (!(nextFocused instanceof Node) || !e.currentTarget.contains(nextFocused)) {
+                setIsFocusWithin(false)
+              }
+            }}
           >
             <div className="nb-certs-head">
               <div>
@@ -184,9 +248,24 @@ export default function TopMid() {
                       className="nb-certs-sparks"
                       aria-hidden="true"
                     >
-                      <path d="M6 12 L12 3" stroke="#EB1D42" strokeWidth="3.2" strokeLinecap="round" />
-                      <path d="M16 17 L26 9" stroke="#EB1D42" strokeWidth="3.2" strokeLinecap="round" />
-                      <path d="M21 25 L32 23" stroke="#EB1D42" strokeWidth="3.2" strokeLinecap="round" />
+                      <path
+                        d="M6 12 L12 3"
+                        stroke="#EB1D42"
+                        strokeWidth="3.2"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M16 17 L26 9"
+                        stroke="#EB1D42"
+                        strokeWidth="3.2"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M21 25 L32 23"
+                        stroke="#EB1D42"
+                        strokeWidth="3.2"
+                        strokeLinecap="round"
+                      />
                     </svg>
                   </span>
                 </h2>
@@ -205,7 +284,7 @@ export default function TopMid() {
               </button>
 
               <div className="nb-certs-viewport">
-                <motion.div
+                <m.div
                   className="nb-cert-backdrop"
                   initial={false}
                   animate={{
@@ -222,8 +301,8 @@ export default function TopMid() {
                   const isActive = diff === 0
                   const isSide = Math.abs(diff) === 1
                   const isVisible = Math.abs(diff) <= 2
-                  const hasUrl = Boolean(cert.url)
-                  const isExternal = hasUrl && cert.url.startsWith('http')
+                  const certUrl = cert.url
+                  const actionLabel = cert.actionLabel || 'Certificate Details'
 
                   let targetX = '-50%'
                   let targetScale = 0.8
@@ -251,8 +330,18 @@ export default function TopMid() {
                     targetX = '158%'
                   }
 
+                  const handleDetailsClick = (e: MouseEvent<HTMLAnchorElement>) => {
+                    if (!isActive) {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      setActiveIndex(idx)
+                    } else {
+                      e.stopPropagation()
+                    }
+                  }
+
                   return (
-                    <motion.div
+                    <m.div
                       key={cert.title}
                       className={`nb-cert-slide ${isActive ? 'is-active' : ''} ${isSide ? 'is-side' : ''}`}
                       initial={false}
@@ -273,22 +362,24 @@ export default function TopMid() {
                         visibility: isVisible ? 'visible' : 'hidden',
                       }}
                     >
-                      <div
-                        className={`nb-cert-card ${isActive ? 'is-active' : ''}`}
-                        role={isSide ? 'button' : undefined}
-                        tabIndex={isSide ? 0 : undefined}
-                        aria-label={isSide ? `Focus ${cert.title} certificate` : undefined}
-                        onClick={() => {
-                          if (!isActive) setActiveIndex(idx)
-                        }}
-                        onKeyDown={(e) => {
-                          if (!isSide) return
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault()
-                            setActiveIndex(idx)
-                          }
-                        }}
-                      >
+                      <div className={`nb-cert-card ${isActive ? 'is-active' : ''}`}>
+                        {(isSide || isActive) && (
+                          <button
+                            type="button"
+                            className="nb-cert-card-trigger"
+                            aria-label={
+                              isActive
+                                ? `${cert.title} certificate (currently selected)`
+                                : `Focus ${cert.title} certificate`
+                            }
+                            aria-pressed={isActive}
+                            onClick={() => {
+                              if (!isActive) {
+                                setActiveIndex(idx)
+                              }
+                            }}
+                          />
+                        )}
                         <CertPaperPreview cert={cert} />
 
                         <div className="nb-cert-footer">
@@ -297,32 +388,34 @@ export default function TopMid() {
                           </span>
                           <div className="nb-cert-footer-text">
                             <strong>{cert.title}</strong>
-                            {hasUrl ? (
+                            {certUrl && isActive ? (
                               <a
-                                href={cert.url}
-                                target={isExternal ? '_blank' : undefined}
-                                rel={isExternal ? 'noopener noreferrer' : undefined}
+                                href={certUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`${actionLabel} — ${cert.title}`}
                                 className="nb-cert-details"
-                                onClick={(e) => {
-                                  if (!isActive) {
-                                    e.preventDefault()
-                                    e.stopPropagation()
-                                    setActiveIndex(idx)
-                                  } else {
-                                    e.stopPropagation()
-                                  }
-                                }}
+                                onClick={handleDetailsClick}
                               >
-                                <span>Certificate Details</span>
-                                <ArrowUpRight size={13} strokeWidth={2.5} />
+                                <span>{actionLabel}</span>
+                                <ArrowUpRight size={13} strokeWidth={2.5} aria-hidden="true" />
                               </a>
                             ) : (
-                              <span className="nb-cert-details">{cert.issuer}</span>
+                              <span className="nb-cert-details">
+                                {certUrl ? (
+                                  <>
+                                    <span>{actionLabel}</span>
+                                    <ArrowUpRight size={13} strokeWidth={2.5} aria-hidden="true" />
+                                  </>
+                                ) : (
+                                  cert.issuer
+                                )}
+                              </span>
                             )}
                           </div>
                         </div>
                       </div>
-                    </motion.div>
+                    </m.div>
                   )
                 })}
               </div>

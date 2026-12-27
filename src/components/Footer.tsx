@@ -1,24 +1,30 @@
-import { ArrowUp } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import { SITE_CONFIG } from './data/siteConfig'
-import { scrollToSection, useStickyPanelTop } from './useStickyPanelTop'
-import './App.css'
+'use client'
 
-export default function Footer() {
-  const [isVisible, setIsVisible] = useState(false)
-  const panelRef = useRef(null)
+import { useEffect, useRef, useState, type ReactElement } from 'react'
+import { ArrowUp } from 'lucide-react'
+import { SITE_CONFIG } from '../data/siteConfig'
+import { scrollToSection, useStickyPanelTop } from '../hooks/useStickyPanelTop'
+
+export default function Footer(): ReactElement {
+  const [isVisible, setIsVisible] = useState<boolean>(false)
+  const panelRef = useRef<HTMLElement | null>(null)
   const stickyTop = useStickyPanelTop(panelRef)
 
   useEffect(() => {
-    const toggleVisibility = () => {
-      setIsVisible(window.pageYOffset > 250)
+    if (typeof window === 'undefined') {
+      return undefined
     }
+
+    const toggleVisibility = (): void => {
+      setIsVisible(window.scrollY > 250)
+    }
+
     toggleVisibility()
     window.addEventListener('scroll', toggleVisibility, { passive: true })
     return () => window.removeEventListener('scroll', toggleVisibility)
   }, [])
 
-  const scrollToTop = () => {
+  const scrollToTop = (): void => {
     scrollToSection('Top')
   }
 
@@ -60,7 +66,7 @@ export default function Footer() {
                 <span
                   className="nb-footer-pill-disabled is-disabled"
                   aria-disabled="true"
-                  title="Add Resume PDF and configure resumeUrl in src/data/siteConfig.js"
+                  title="Add Resume PDF and configure resumeUrl in src/data/siteConfig.ts"
                 >
                   Resume
                 </span>

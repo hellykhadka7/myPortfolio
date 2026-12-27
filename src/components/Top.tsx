@@ -1,4 +1,6 @@
-import React, { useState, useRef } from 'react'
+'use client'
+
+import { useRef, useState, type MouseEvent, type ReactElement } from 'react'
 import {
   ArrowUpRight,
   Award,
@@ -7,19 +9,34 @@ import {
   Cpu,
   Image as ImageIcon,
   Layers,
-  MoreHorizontal,
   ShieldCheck,
   Zap,
 } from 'lucide-react'
 import BlurText from './Heading'
 import { FaCodeIcon, resolveTechIcon } from './BrandIcons'
-import { HERO_DATA } from './data/heroData'
-import { scrollToSection, useStickyPanelTop } from './useStickyPanelTop'
-import { useTheme } from './useTheme'
+import { HERO_DATA } from '../data/heroData'
+import { scrollToSection, useStickyPanelTop } from '../hooks/useStickyPanelTop'
+import { useTheme } from '../hooks/useTheme'
+import type {
+  HeroStatIconKey,
+  ShowcaseMetricBoxVariant,
+  ShowcaseMetricIconKey,
+} from '../types/portfolio'
 
-function SparkBurst({ className = '' }) {
+interface SparkBurstProps {
+  className?: string
+}
+
+function SparkBurst({ className = '' }: SparkBurstProps): ReactElement {
   return (
-    <svg viewBox="0 0 36 32" width="30" height="26" fill="none" className={className} aria-hidden="true">
+    <svg
+      viewBox="0 0 36 32"
+      width="30"
+      height="26"
+      fill="none"
+      className={className}
+      aria-hidden="true"
+    >
       <path d="M6 12 L12 3" stroke="#EB1D42" strokeWidth="3.2" strokeLinecap="round" />
       <path d="M16 17 L26 9" stroke="#EB1D42" strokeWidth="3.2" strokeLinecap="round" />
       <path d="M21 25 L32 23" stroke="#EB1D42" strokeWidth="3.2" strokeLinecap="round" />
@@ -27,15 +44,13 @@ function SparkBurst({ className = '' }) {
   )
 }
 
-const CHIP_COLORS = {
-  React: { color: '#149ECA', darkColor: '#38BDF8' },
-  TypeScript: { color: '#3178C6', darkColor: '#60A5FA' },
-  'Node.js': { color: '#3C873A', darkColor: '#4ADE80' },
-  'Express.js': { color: '#111111', darkColor: '#F8F6ED' },
-  MongoDB: { color: '#47A248', darkColor: '#4ADE80' },
+const METRIC_BOX_CLASSES: Record<ShowcaseMetricBoxVariant, string> = {
+  default: 'nb-metric-box',
+  tint: 'nb-metric-box nb-metric-box--tint',
+  red: 'nb-metric-box nb-metric-box--red',
 }
 
-function getMetricIcon(iconKey) {
+function getMetricIcon(iconKey: ShowcaseMetricIconKey): ReactElement {
   switch (iconKey) {
     case 'layers':
       return <Layers size={17} strokeWidth={2.2} className="nb-metric-ico" />
@@ -52,7 +67,7 @@ function getMetricIcon(iconKey) {
   }
 }
 
-function getStatIcon(iconKey) {
+function getStatIcon(iconKey: HeroStatIconKey): ReactElement {
   switch (iconKey) {
     case 'layers':
       return <Layers size={18} strokeWidth={2.3} />
@@ -65,15 +80,15 @@ function getStatIcon(iconKey) {
   }
 }
 
-export default function Top() {
-  const panelRef = useRef(null)
+export default function Top(): ReactElement {
+  const panelRef = useRef<HTMLElement | null>(null)
   const stickyTop = useStickyPanelTop(panelRef)
   const { isDark } = useTheme()
-  const [showcaseIdx, setShowcaseIdx] = useState(0)
+  const [showcaseIdx, setShowcaseIdx] = useState<number>(0)
 
   const showcase = HERO_DATA.showcaseItems[showcaseIdx] || HERO_DATA.showcaseItems[0]
 
-  const handleJump = (e, id) => {
+  const handleJump = (e: MouseEvent<HTMLAnchorElement>, id: string): void => {
     e.preventDefault()
     scrollToSection(id)
   }
@@ -97,7 +112,7 @@ export default function Top() {
                 <span>{HERO_DATA.statusRole}</span>
               </div>
 
-              <div className="nb-hero-title" role="heading" aria-level="1">
+              <div className="nb-hero-title" role="heading" aria-level={1}>
                 <BlurText
                   text={HERO_DATA.greetingText}
                   delay={60}
@@ -135,31 +150,6 @@ export default function Top() {
                   onClick={(e) => handleJump(e, 'about')}
                 >
                   <span>About Me</span>
-                </a>
-              </div>
-
-              <div className="nb-hero-stack" aria-label="Core technologies">
-                {HERO_DATA.coreStackNames.map((name) => {
-                  const palette = CHIP_COLORS[name] || { color: '#111111', darkColor: '#F8F6ED' }
-                  return (
-                    <span
-                      key={name}
-                      title={name}
-                      className="nb-stack-chip"
-                      style={{ color: isDark ? palette.darkColor : palette.color }}
-                    >
-                      {resolveTechIcon(name, 18)}
-                    </span>
-                  )
-                })}
-                <a
-                  href="#skills"
-                  onClick={(e) => handleJump(e, 'skills')}
-                  className="nb-stack-chip nb-stack-more"
-                  aria-label="View all skills"
-                  title="View all skills"
-                >
-                  <MoreHorizontal size={16} />
                 </a>
               </div>
             </div>
@@ -222,33 +212,30 @@ export default function Top() {
                     </div>
 
                     <div className="nb-showcase-metrics">
-                      {showcase.metrics.map((m) => {
-                        const cls =
-                          m.boxVariant === 'tint'
-                            ? 'nb-metric-box nb-metric-box--tint'
-                            : m.boxVariant === 'red'
-                              ? 'nb-metric-box nb-metric-box--red'
-                              : 'nb-metric-box'
-                        return (
-                          <div key={m.label} className={cls}>
-                            {getMetricIcon(m.iconKey)}
-                            <strong>{m.value}</strong>
-                            <span>{m.label}</span>
-                          </div>
-                        )
-                      })}
+                      {showcase.metrics.map((m) => (
+                        <div key={m.label} className={METRIC_BOX_CLASSES[m.boxVariant]}>
+                          {getMetricIcon(m.iconKey)}
+                          <strong>{m.value}</strong>
+                          <span>{m.label}</span>
+                        </div>
+                      ))}
                     </div>
 
                     <div className="nb-traffic-box">
                       <div className="nb-traffic-head">
                         <span className="nb-traffic-label">{showcase.modulesHeading}</span>
-                        <div className="nb-showcase-switch" role="tablist" aria-label="Switch showcased project">
+                        <div
+                          className="nb-showcase-switch"
+                          role="tablist"
+                          aria-label="Switch showcased project"
+                        >
                           {HERO_DATA.showcaseItems.map((item, idx) => (
                             <button
                               key={item.id}
                               type="button"
                               role="tab"
                               aria-selected={idx === showcaseIdx}
+                              aria-label={`${String(idx + 1).padStart(2, '0')} ${item.title}`}
                               className={idx === showcaseIdx ? 'is-active' : ''}
                               onClick={() => setShowcaseIdx(idx)}
                             >
@@ -273,6 +260,49 @@ export default function Top() {
             </div>
           </div>
 
+          <div className="nb-hero-marquee" aria-label={HERO_DATA.marqueeTitle}>
+            <div className="nb-hero-marquee-head">
+              <span className="nb-hero-marquee-dot" aria-hidden="true" />
+              <span className="nb-hero-marquee-label">{HERO_DATA.marqueeTitle}</span>
+            </div>
+
+            <div className="nb-marquee-viewport">
+              {HERO_DATA.marqueeRows.map((row, rowIdx) => {
+                const isReverse = rowIdx % 2 === 1
+                return (
+                  <div
+                    key={rowIdx}
+                    className={`nb-marquee-row ${
+                      isReverse ? 'nb-marquee-row--right' : 'nb-marquee-row--left'
+                    } nb-marquee-row--${rowIdx + 1}`}
+                  >
+                    <div className="nb-marquee-track">
+                      {[0, 1, 2, 3].map((copyIdx) => (
+                        <div
+                          key={copyIdx}
+                          className="nb-marquee-group"
+                          aria-hidden={copyIdx > 0 ? true : undefined}
+                        >
+                          {row.map((item) => (
+                            <span key={`${copyIdx}-${item.name}`} className="nb-marquee-pill">
+                              <span
+                                className="nb-marquee-ico"
+                                style={{ color: isDark ? item.darkColor : item.color }}
+                              >
+                                {resolveTechIcon(item.iconKey, 15)}
+                              </span>
+                              <span>{item.name}</span>
+                            </span>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
           <div className="nb-stats-bar">
             {HERO_DATA.bottomStats.map((stat) => (
               <a
@@ -286,7 +316,12 @@ export default function Top() {
                   <strong>{stat.value}</strong>
                   <span>{stat.label}</span>
                 </div>
-                <ArrowUpRight size={15} strokeWidth={2.3} className="nb-stat-arrow" aria-hidden="true" />
+                <ArrowUpRight
+                  size={15}
+                  strokeWidth={2.3}
+                  className="nb-stat-arrow"
+                  aria-hidden="true"
+                />
               </a>
             ))}
           </div>

@@ -1,12 +1,17 @@
-import { useMemo, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+'use client'
+
+import { useMemo, useRef, useState, type ReactElement } from 'react'
+import { m } from 'framer-motion'
 import { Layers, LayoutGrid, Monitor, Search, Server } from 'lucide-react'
 import { resolveTechIcon } from './BrandIcons'
-import { SKILLS_GROUPS } from './data/skillsData'
-import { useStickyPanelTop } from './useStickyPanelTop'
-import { useTheme } from './useTheme'
+import { SKILLS_GROUPS } from '../data/skillsData'
+import { useStickyPanelTop } from '../hooks/useStickyPanelTop'
+import { useTheme } from '../hooks/useTheme'
+import type { SkillGroup, SkillGroupIconKey, SkillGroupId } from '../types/portfolio'
 
-function getGroupIcon(iconKey) {
+export type SkillFilterId = 'all' | SkillGroupId
+
+function getGroupIcon(iconKey: SkillGroupIconKey): ReactElement {
   switch (iconKey) {
     case 'server':
       return <Server size={15} />
@@ -17,19 +22,19 @@ function getGroupIcon(iconKey) {
   }
 }
 
-export default function SkillsSection() {
-  const [activeTab, setActiveTab] = useState('all')
-  const [query, setQuery] = useState('')
-  const panelRef = useRef(null)
+export default function SkillsSection(): ReactElement {
+  const [activeTab, setActiveTab] = useState<SkillFilterId>('all')
+  const [query, setQuery] = useState<string>('')
+  const panelRef = useRef<HTMLElement | null>(null)
   const stickyTop = useStickyPanelTop(panelRef)
   const { isDark } = useTheme()
 
-  const totalSkills = useMemo(
+  const totalSkills = useMemo<number>(
     () => SKILLS_GROUPS.reduce((sum, group) => sum + group.items.length, 0),
     []
   )
 
-  const filteredGroups = useMemo(() => {
+  const filteredGroups = useMemo<SkillGroup[]>(() => {
     const q = query.trim().toLowerCase()
     return SKILLS_GROUPS.filter((group) => activeTab === 'all' || group.id === activeTab)
       .map((group) => ({
@@ -91,14 +96,16 @@ export default function SkillsSection() {
               ))}
             </div>
 
-            <label className="nb-search">
-              <Search size={15} />
+            <label htmlFor="skills-search" className="nb-search">
+              <span className="nb-sr-only">Search skills</span>
+              <Search size={15} aria-hidden="true" />
               <input
+                id="skills-search"
+                name="skillsSearch"
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search skills..."
-                aria-label="Search skills"
               />
             </label>
           </div>
@@ -125,7 +132,7 @@ export default function SkillsSection() {
                           <span className="nb-skill-name">{skill.name}</span>
                           <span className="nb-skill-pct">{skill.level}%</span>
                         </div>
-                        <motion.div
+                        <m.div
                           className="nb-skill-track"
                           role="img"
                           aria-label={`${skill.name}: ${skill.level}%`}
@@ -133,7 +140,7 @@ export default function SkillsSection() {
                           whileInView="visible"
                           viewport={{ once: true, amount: 0.2 }}
                         >
-                          <motion.div
+                          <m.div
                             className="nb-skill-fill"
                             variants={{
                               hidden: { width: 0 },
@@ -141,7 +148,7 @@ export default function SkillsSection() {
                             }}
                             transition={{ duration: 0.9, ease: 'easeOut' }}
                           />
-                        </motion.div>
+                        </m.div>
                       </div>
                     ))}
                   </div>

@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+'use client'
+
+import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
+import { AnimatePresence, m } from 'framer-motion'
 import {
   ArrowUpRight,
   Award,
@@ -14,11 +16,27 @@ import {
   Zap,
 } from 'lucide-react'
 import { resolveTechIcon } from './BrandIcons'
-import { ALL_PROJECTS, PROJECT_CATEGORIES } from './data/projectsData'
-import { useStickyPanelTop } from './useStickyPanelTop'
-import { useTheme } from './useTheme'
+import { ALL_PROJECTS, PROJECT_CATEGORIES } from '../data/projectsData'
+import { useStickyPanelTop } from '../hooks/useStickyPanelTop'
+import { useTheme } from '../hooks/useTheme'
+import type {
+  ProjectCategoryIconKey,
+  ProjectFilterId,
+  ProjectItem,
+} from '../types/portfolio'
 
-const TECH_COLORS = {
+interface TechMeta {
+  label: string
+  color: string
+  darkColor: string
+}
+
+interface TitleParts {
+  first: string
+  accent: string
+}
+
+const TECH_COLORS: Record<string, TechMeta> = {
   React: { label: 'React', color: '#149ECA', darkColor: '#38BDF8' },
   TypeScript: { label: 'TypeScript', color: '#3178C6', darkColor: '#60A5FA' },
   'Node.js': { label: 'Node.js', color: '#16A34A', darkColor: '#4ADE80' },
@@ -34,17 +52,18 @@ const TECH_COLORS = {
   'Scikit-learn': { label: 'Scikit-learn', color: '#F7931E', darkColor: '#FB923C' },
 }
 
-function getTechMeta(name) {
-  return (
-    TECH_COLORS[name] || {
-      label: name,
-      color: '#555555',
-      darkColor: '#E5E5E5',
-    }
-  )
+function getTechMeta(name: string): TechMeta {
+  if (Object.prototype.hasOwnProperty.call(TECH_COLORS, name)) {
+    return TECH_COLORS[name]
+  }
+  return {
+    label: name,
+    color: '#555555',
+    darkColor: '#E5E5E5',
+  }
 }
 
-function getCategoryIcon(iconKey) {
+function getCategoryIcon(iconKey: ProjectCategoryIconKey): ReactElement {
   switch (iconKey) {
     case 'monitor':
       return <Monitor size={14} />
@@ -55,7 +74,7 @@ function getCategoryIcon(iconKey) {
   }
 }
 
-function splitTitleAccent(title) {
+function splitTitleAccent(title: string): TitleParts {
   const parts = title.trim().split(/(\s+|-)/)
   if (parts.length <= 1) {
     const dotIdx = title.lastIndexOf('.')
@@ -64,16 +83,16 @@ function splitTitleAccent(title) {
     }
     return { first: '', accent: title }
   }
-  const last = parts.pop()
+  const last = parts.pop() ?? ''
   return { first: parts.join(''), accent: last }
 }
 
-export default function ProjectsSection() {
-  const [featuredIndex, setFeaturedIndex] = useState(0)
-  const [isPaused, setIsPaused] = useState(false)
-  const [activeCategory, setActiveCategory] = useState('all')
-  const [query, setQuery] = useState('')
-  const panelRef = useRef(null)
+export default function ProjectsSection(): ReactElement {
+  const [featuredIndex, setFeaturedIndex] = useState<number>(0)
+  const [isPaused, setIsPaused] = useState<boolean>(false)
+  const [activeCategory, setActiveCategory] = useState<ProjectFilterId>('all')
+  const [query, setQuery] = useState<string>('')
+  const panelRef = useRef<HTMLElement | null>(null)
   const stickyTop = useStickyPanelTop(panelRef)
   const { isDark } = useTheme()
 
@@ -85,20 +104,21 @@ export default function ProjectsSection() {
     return () => clearInterval(timer)
   }, [isPaused])
 
-  const categoryCounts = useMemo(() => {
-    const counts = { all: ALL_PROJECTS.length }
-    PROJECT_CATEGORIES.forEach((cat) => {
-      if (cat.id !== 'all') counts[cat.id] = 0
-    })
+  const categoryCounts = useMemo<Record<ProjectFilterId, number>>(() => {
+    const counts: Record<ProjectFilterId, number> = {
+      all: ALL_PROJECTS.length,
+      fullstack: 0,
+      ai: 0,
+    }
     ALL_PROJECTS.forEach((p) => {
       p.categories.forEach((cat) => {
-        if (counts[cat] !== undefined) counts[cat] += 1
+        counts[cat] += 1
       })
     })
     return counts
   }, [])
 
-  const filteredProjects = useMemo(() => {
+  const filteredProjects = useMemo<ProjectItem[]>(() => {
     const q = query.trim().toLowerCase()
     return ALL_PROJECTS.filter((project) => {
       const catMatch =
@@ -115,6 +135,7 @@ export default function ProjectsSection() {
   const featured = ALL_PROJECTS[featuredIndex] || ALL_PROJECTS[0]
   const featuredTitle = splitTitleAccent(featured.title)
   const featuredPrimaryHref = featured.liveUrl || featured.githubUrl
+  const featuredHighlights = featured.highlights ?? []
 
   return (
     <section
@@ -153,7 +174,7 @@ export default function ProjectsSection() {
             </div>
 
             <AnimatePresence mode="wait">
-              <motion.div
+              <m.div
                 key={featured.title}
                 className="nb-featured-grid"
                 initial={{ opacity: 0, y: 8 }}
@@ -204,9 +225,9 @@ export default function ProjectsSection() {
                     })}
                   </div>
 
-                  {featured.highlights?.length > 0 && (
+                  {featuredHighlights.length > 0 && (
                     <div className="nb-featured-awards">
-                      {featured.highlights.map((item) => (
+                      {featuredHighlights.map((item) => (
                         <span key={item} className="nb-award-link nb-award-pill">
                           <Check size={12} strokeWidth={2.8} color="#EB1D42" />
                           <span>{item}</span>
@@ -231,7 +252,7 @@ export default function ProjectsSection() {
                         type="button"
                         disabled
                         className="nb-fbtn nb-fbtn--primary is-disabled"
-                        title="Configure liveUrl in src/data/projectsData.js"
+                        title="Configure liveUrl in src/data/projectsData.ts"
                       >
                         <ExternalLink size={15} />
                         <span>Live Demo</span>
@@ -253,7 +274,7 @@ export default function ProjectsSection() {
                         type="button"
                         disabled
                         className="nb-fbtn nb-fbtn--white is-disabled"
-                        title="Configure githubUrl in src/data/projectsData.js"
+                        title="Configure githubUrl in src/data/projectsData.ts"
                       >
                         <Code2 size={15} />
                         <span>View Code</span>
@@ -297,18 +318,30 @@ export default function ProjectsSection() {
                       rel="noopener noreferrer"
                       className="nb-featured-preview"
                     >
-                      <img src={featured.image} alt={featured.title} loading="eager" />
+                      <img
+                        src={featured.image}
+                        alt={`${featured.title} project preview`}
+                        loading="eager"
+                      />
                     </a>
                   ) : (
                     <div className="nb-featured-preview">
-                      <img src={featured.image} alt={featured.title} loading="eager" />
+                      <img
+                        src={featured.image}
+                        alt={`${featured.title} project preview`}
+                        loading="eager"
+                      />
                     </div>
                   )}
                 </div>
-              </motion.div>
+              </m.div>
             </AnimatePresence>
 
-            <div className="nb-featured-dots" aria-label="Featured projects rotation">
+            <div
+              className="nb-featured-dots"
+              role="group"
+              aria-label="Featured projects rotation"
+            >
               {ALL_PROJECTS.map((proj, idx) => (
                 <button
                   key={proj.title}
@@ -316,6 +349,7 @@ export default function ProjectsSection() {
                   onClick={() => setFeaturedIndex(idx)}
                   className={`nb-dot-btn ${idx === featuredIndex ? 'is-active' : ''}`}
                   aria-label={`Show ${proj.title}`}
+                  aria-pressed={idx === featuredIndex}
                 />
               ))}
             </div>
@@ -348,14 +382,16 @@ export default function ProjectsSection() {
               })}
             </div>
 
-            <label className="nb-search">
-              <Search size={15} />
+            <label htmlFor="projects-search" className="nb-search">
+              <span className="nb-sr-only">Search projects</span>
+              <Search size={15} aria-hidden="true" />
               <input
+                id="projects-search"
+                name="projectsSearch"
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search projects..."
-                aria-label="Search projects"
               />
             </label>
           </div>
@@ -367,26 +403,23 @@ export default function ProjectsSection() {
                 const primaryHref = project.liveUrl || project.githubUrl
                 const isSelected = globalIdx === featuredIndex
                 return (
-                  <article
-                    key={project.title}
-                    className="nb-card nb-project-card"
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`Select ${project.title} in featured spotlight`}
-                    aria-pressed={isSelected}
-                    onClick={() => {
-                      if (globalIdx !== -1) setFeaturedIndex(globalIdx)
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.target !== e.currentTarget) return
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault()
+                  <article key={project.title} className="nb-card nb-project-card">
+                    <button
+                      type="button"
+                      className="nb-project-card-trigger"
+                      aria-label={`Show ${project.title} in featured spotlight`}
+                      aria-pressed={isSelected}
+                      onClick={() => {
                         if (globalIdx !== -1) setFeaturedIndex(globalIdx)
-                      }
-                    }}
-                  >
+                      }}
+                    />
+
                     <div className="nb-project-thumb">
-                      <img src={project.image} alt={project.title} loading="lazy" />
+                      <img
+                        src={project.image}
+                        alt={`${project.title} project preview`}
+                        loading="lazy"
+                      />
                     </div>
 
                     <div className="nb-project-body">
@@ -399,17 +432,16 @@ export default function ProjectsSection() {
                             rel="noopener noreferrer"
                             className="nb-project-open"
                             aria-label={`Open ${project.title}`}
-                            onClick={(e) => e.stopPropagation()}
                           >
-                            <ArrowUpRight size={16} />
+                            <ArrowUpRight size={16} aria-hidden="true" />
                           </a>
                         ) : (
                           <span
                             className="nb-project-open is-disabled"
                             aria-disabled="true"
-                            title="Configure project URL in src/data/projectsData.js"
+                            title="Configure project URL in src/data/projectsData.ts"
                           >
-                            <ArrowUpRight size={16} />
+                            <ArrowUpRight size={16} aria-hidden="true" />
                           </span>
                         )}
                       </div>
@@ -420,7 +452,6 @@ export default function ProjectsSection() {
                           target="_blank"
                           rel="noopener noreferrer"
                           className="nb-project-title"
-                          onClick={(e) => e.stopPropagation()}
                         >
                           <h3>{project.title}</h3>
                         </a>

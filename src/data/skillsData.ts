@@ -1,6 +1,8 @@
+import type { SkillGroup } from '../types/portfolio'
+
 // Technical Skills ordered after the reference layout using Gaurab's self-assessed proficiency ratings.
 
-export const SKILLS_GROUPS = [
+export const SKILLS_GROUPS: SkillGroup[] = [
   {
     id: 'frontend',
     category: 'Frontend',

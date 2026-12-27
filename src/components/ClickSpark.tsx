@@ -1,4 +1,26 @@
-import { useRef, useEffect, useCallback } from 'react'
+'use client'
+
+import { useCallback, useEffect, useRef, type MouseEvent, type ReactNode } from 'react'
+
+export type ClickSparkEasing = 'linear' | 'ease-in' | 'ease-out' | 'ease-in-out'
+
+export interface ClickSparkProps {
+  sparkColor?: string
+  sparkSize?: number
+  sparkRadius?: number
+  sparkCount?: number
+  duration?: number
+  easing?: ClickSparkEasing
+  extraScale?: number
+  children?: ReactNode
+}
+
+interface Spark {
+  x: number
+  y: number
+  angle: number
+  startTime: number
+}
 
 const ClickSpark = ({
   sparkColor = '#F9F0E1',
@@ -9,19 +31,19 @@ const ClickSpark = ({
   easing = 'ease-out',
   extraScale = 1.0,
   children,
-}) => {
-  const canvasRef = useRef(null)
-  const sparksRef = useRef([])
-  const startTimeRef = useRef(null)
+}: ClickSparkProps) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const sparksRef = useRef<Spark[]>([])
+  const startTimeRef = useRef<number | null>(null)
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) return
+    if (!canvas) return undefined
 
     const parent = canvas.parentElement
-    if (!parent) return
+    if (!parent) return undefined
 
-    let resizeTimeout
+    let resizeTimeout: ReturnType<typeof setTimeout> | undefined
 
     const resizeCanvas = () => {
       const { width, height } = parent.getBoundingClientRect()
@@ -32,23 +54,30 @@ const ClickSpark = ({
     }
 
     const handleResize = () => {
-      clearTimeout(resizeTimeout)
+      if (resizeTimeout !== undefined) {
+        clearTimeout(resizeTimeout)
+      }
       resizeTimeout = setTimeout(resizeCanvas, 100)
     }
 
-    const ro = new ResizeObserver(handleResize)
-    ro.observe(parent)
+    let ro: ResizeObserver | undefined
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(handleResize)
+      ro.observe(parent)
+    }
 
     resizeCanvas()
 
     return () => {
-      ro.disconnect()
-      clearTimeout(resizeTimeout)
+      if (ro) ro.disconnect()
+      if (resizeTimeout !== undefined) {
+        clearTimeout(resizeTimeout)
+      }
     }
   }, [])
 
   const easeFunc = useCallback(
-    (t) => {
+    (t: number): number => {
       switch (easing) {
         case 'linear':
           return t
@@ -65,12 +94,13 @@ const ClickSpark = ({
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) return
+    if (!canvas) return undefined
     const ctx = canvas.getContext('2d')
+    if (!ctx) return undefined
 
-    let animationId
+    let animationId: number
 
-    const draw = (timestamp) => {
+    const draw = (timestamp: number) => {
       if (!startTimeRef.current) {
         startTimeRef.current = timestamp
       }
@@ -121,7 +151,7 @@ const ClickSpark = ({
     extraScale,
   ])
 
-  const handleClick = (e) => {
+  const handleClick = (e: MouseEvent<HTMLDivElement>) => {
     const canvas = canvasRef.current
     if (!canvas) return
     const rect = canvas.getBoundingClientRect()
@@ -129,7 +159,7 @@ const ClickSpark = ({
     const y = e.clientY - rect.top
 
     const now = performance.now()
-    const newSparks = Array.from({ length: sparkCount }, (_, i) => ({
+    const newSparks: Spark[] = Array.from({ length: sparkCount }, (_, i) => ({
       x,
       y,
       angle: (2 * Math.PI * i) / sparkCount,

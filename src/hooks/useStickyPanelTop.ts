@@ -1,7 +1,22 @@
-import { useEffect, useState } from 'react'
+'use client'
 
-export function scrollToSection(id) {
-  if (typeof window === 'undefined') return
+import { useEffect, useState, type RefObject } from 'react'
+import type Lenis from 'lenis'
+
+declare global {
+  interface Window {
+    __lenis?: Lenis
+  }
+}
+
+export interface UseStickyPanelTopOptions {
+  baseTop?: number
+  mobileTop?: number
+  bottomGap?: number
+}
+
+export function scrollToSection(id: string): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return
   const target = document.getElementById(id)
   if (!target) return
 
@@ -15,12 +30,15 @@ export function scrollToSection(id) {
   }
 }
 
-export function useStickyPanelTop(ref, { baseTop = 0, mobileTop = 0, bottomGap = 0 } = {}) {
-  const [stickyTop, setStickyTop] = useState(baseTop)
+export function useStickyPanelTop<T extends HTMLElement = HTMLElement>(
+  ref: RefObject<T | null>,
+  { baseTop = 0, mobileTop = 0, bottomGap = 0 }: UseStickyPanelTopOptions = {}
+): number {
+  const [stickyTop, setStickyTop] = useState<number>(baseTop)
 
   useEffect(() => {
     const el = ref.current
-    if (!el) return undefined
+    if (!el || typeof window === 'undefined') return undefined
 
     const updateTop = () => {
       const vh = window.innerHeight
@@ -36,7 +54,7 @@ export function useStickyPanelTop(ref, { baseTop = 0, mobileTop = 0, bottomGap =
 
     updateTop()
 
-    let ro
+    let ro: ResizeObserver | undefined
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(updateTop)
       ro.observe(el)
